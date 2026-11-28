@@ -45,48 +45,32 @@ causal-automata
    * - Intervention type
      - 
    * - Docker 
-     - `ghcr.io/kazuyamagiwa/causal_automata:0.3.6 <https://github.com/kazuyamagiwa/benchpress/pkgs/container/causal_automata>`__ (CPU; multi-arch amd64/arm64)
+     - `ghcr.io/kazuyamagiwa/causal_automata:0.3.6 <https://github.com/kazuyamagiwa/benchpress/pkgs/container/causal_automata>`__
 
 
 
+Causal Automata
+----------------
 
-Causal Automata: GPU-native causal discovery via synchronous cellular automata in JAX 
-----------------------------------------------------------------------------------------
+causal-automata :footcite:t:`yamagiwa2026causalautomata` learns a
+`DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__ with a
+synchronous `cellular automaton <https://en.wikipedia.org/wiki/Cellular_automaton>`__
+compiled in `JAX <https://docs.jax.dev/en/latest/overview.html>`__ /
+`XLA <https://openxla.org/xla>`__ for
+`CPU <https://en.wikipedia.org/wiki/Central_processing_unit>`__ or
+`GPU <https://en.wikipedia.org/wiki/Graphics_processing_unit>`__.
 
-causal-automata :footcite:t:`yamagiwa2026causalautomata` is a JAX-accelerated
-cellular automaton engine for causal discovery. It evolves an adjacency matrix
-and a node elevation field under synchronous gravity / V-well / death / birth
-updates, compiled with XLA for CPU or GPU backends.
+This module wraps ``CausalAutomaton.fit``. With ``threshold_death``,
+``threshold_birth``, and ``skeleton_threshold`` set to ``null``,
+`Fisher z <https://en.wikipedia.org/wiki/Fisher_transformation>`__ thresholds
+are calibrated from the sample size and ``alpha``.
 
-This module wraps ``CausalAutomaton.fit`` (preferred). With
-``threshold_death`` / ``threshold_birth`` / ``skeleton_threshold`` set to
-``null``, Fisher-z thresholds are calibrated from sample size and ``alpha``.
-
-The published Benchpress container is **CPU JAX**
+The default container is CPU JAX
 (``docker://ghcr.io/kazuyamagiwa/causal_automata:0.3.6``, multi-arch
-``linux/amd64`` + ``linux/arm64``). The module is container-only (no conda
-``env.yaml``).
-
-.. rubric:: GPU / Apptainer
-
-On NVIDIA hosts, build a GPU image from the module directory. Prefer the
-Apptainer definition ``causal_automata_gpu.def`` (do **not** pass
-``Dockerfile.gpu`` to ``apptainer build``):
-
-.. code:: bash
-
-    cd workflow/rules/structure_learning_algorithms/causal_automata
-    apptainer build causal_automata_0.3.6_gpu.sif causal_automata_gpu.def
-    apptainer exec --nv causal_automata_0.3.6_gpu.sif \
-      python -c "import jax; print(jax.devices())"
-
-Then run Snakemake with ``--use-singularity --singularity-args="--nv"`` and
-``--resources gpu=1`` as needed. ``Dockerfile.gpu`` is the Docker-equivalent
-recipe.
-
-This path was validated with Apptainer ``--nv`` on an NVIDIA A10 (JAX
-``CudaDevice``; module smoke OK). Some nested-container hosts block
-unprivileged image builds; build the SIF elsewhere or reuse a pre-built SIF.
+``amd64``/``arm64``). For NVIDIA GPUs, build ``causal_automata_gpu.def``
+(or ``Dockerfile.gpu``) and run with
+`Apptainer <https://apptainer.org/docs/user/latest/>`__ ``--nv``;
+see comments in those files.
 
 .. rubric:: Example 
 
