@@ -119,7 +119,7 @@ wrapper <- function() {
         nlev <- as.numeric(data[1, ])
         data <- data[-1, ] # Remove range header
         #data <- data & TRUE
-        suffStat <- list(dm = data, nlev = nlev, adaptDF = TRUE)
+        suffStat <- list(dm = as.matrix(data), nlev = nlev, adaptDF = TRUE)
         #suffStat <- getSuff(data, test = snakemake@wildcards[["indepTest"]], nlev = nlev, adaptDF = FALSE)
 
     } else if (snakemake@wildcards[["indepTest"]] == "gaussCItest") {

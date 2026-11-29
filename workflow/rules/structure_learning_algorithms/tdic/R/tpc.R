@@ -419,7 +419,7 @@ tpc <- function(suffStat, indepTest, alpha, labels, p,
         # available as suffStat$dm for the binCItest/disCItwd convention
         # used by this module's script.R. No-op if that's not available.
         if (!is.null(suffStat$dm)) {
-            caseI_result <- caseI_reassess_edges(gIII, suffStat$dm, labels, alpha)
+            caseI_result <- caseI_reassess_edges(gIII, as.data.frame(suffStat$dm), labels, alpha)
             gIII <- caseI_result$amat
         } else {
             warning("caseI_reassess requested but suffStat$dm is not available; skipping (binary data only).")

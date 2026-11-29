@@ -477,8 +477,13 @@ tskeleton <- function(suffStat, indepTest, alpha, labels, p,
                             faith_obs <- TRUE
                         }
 
-                        n_complete_rows <- sum(complete.cases(suffStat[, c(x, y, nbrs[S_fixed])]))
-                        complete_data <- suffStat[complete.cases(suffStat[, c(x, y, nbrs[S_fixed])]), c(x, y, nbrs[S_fixed])]
+                        # suffStat is a wrapped list (list(dm=.., nlev=.., adaptDF=..)) for
+                        # binCItest/disCItwd, but a plain data.frame for flexCItwd etc.
+                        # Unwrap $dm when present so complete.cases() can 2D-index it below;
+                        # this is diagnostic-only, the indepTest() call still gets suffStat as-is.
+                        suffStat_df <- if (!is.null(suffStat$dm)) suffStat$dm else suffStat
+                        n_complete_rows <- sum(complete.cases(suffStat_df[, c(x, y, nbrs[S_fixed])]))
+                        complete_data <- suffStat_df[complete.cases(suffStat_df[, c(x, y, nbrs[S_fixed])]), c(x, y, nbrs[S_fixed])]
                         #print("Head of complete cases data:")
                         #print(head(complete_data,10))
                        
@@ -879,13 +884,18 @@ tskeleton_ic <- function(suffStat, indepTest, alpha, labels, p,
                         #pval <- indepTest(x, y, nbrs[S_fixed], suffStat)
 
                         # number of complete rows
-                        n_complete_rows <- sum(complete.cases(suffStat[, c(x, y, nbrs[S_fixed])]))
+                        # suffStat is a wrapped list (list(dm=.., nlev=.., adaptDF=..)) for
+                        # binCItest/disCItwd, but a plain data.frame for flexCItwd etc.
+                        # Unwrap $dm when present so complete.cases() can 2D-index it below;
+                        # this is diagnostic-only, the indepTest() call still gets suffStat as-is.
+                        suffStat_df <- if (!is.null(suffStat$dm)) suffStat$dm else suffStat
+                        n_complete_rows <- sum(complete.cases(suffStat_df[, c(x, y, nbrs[S_fixed])]))
                         #print(paste0("n_complete_rows: ", n_complete_rows))
-                        complete_rows <- complete.cases(suffStat[, c(x, y, nbrs[S_fixed])])
+                        complete_rows <- complete.cases(suffStat_df[, c(x, y, nbrs[S_fixed])])
                         # print the cell counts for the conditioning set nbrs[S_fixed]
-               
+
                         # take only the complete rows of the suffStat
-                        complete_data <- suffStat[complete_rows, nbrs[S_fixed]]
+                        complete_data <- suffStat_df[complete_rows, nbrs[S_fixed]]
                         #print("Head of complete data for the conditioning set nbrs[S_fixed]:")                        
                         #print(head(complete_data))
 
@@ -895,9 +905,16 @@ tskeleton_ic <- function(suffStat, indepTest, alpha, labels, p,
                             print(min(counts$Freq))
                         }
 
-                        pval <- indepTest(x, y, 
-                          as.integer(unlist(nbrs[S_fixed], use.names = FALSE)),
-                          suffStat, labels = labels)
+                        # MI tests (e.g. flexMItest) do not accept the labels argument
+                        if ("labels" %in% names(formals(indepTest))) {
+                            pval <- indepTest(x, y,
+                              as.integer(unlist(nbrs[S_fixed], use.names = FALSE)),
+                              suffStat, labels = labels)
+                        } else {
+                            pval <- indepTest(x, y,
+                              as.integer(unlist(nbrs[S_fixed], use.names = FALSE)),
+                              suffStat)
+                        }
 
                         if (verbose) {
                             cat(
