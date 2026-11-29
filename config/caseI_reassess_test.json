@@ -1,0 +1,144 @@
+{
+    "benchmark_setup": [
+        {
+            "title": "caseI_reassess_test",
+            "data": [
+                {
+                    "graph_id": "fork_missing_orig_b.csv",
+                    "parameters_id": "binbn",
+                    "data_id": "bin_missing_2000",
+                    "seed_range": [
+                        1,
+                        10
+                    ]
+                }
+            ],
+            "evaluation": {
+                "graph_true_plots": true,
+                "graph_true_stats": false,
+                "ggally_ggpairs": false,
+                "graph_estimation": {
+                    "ids": [
+                        "m-tdic-base",
+                        "m-tdic-caseI"
+                    ],
+                    "convert_to": [],
+                    "graphs": true,
+                    "adjmats": false,
+                    "diffplots": false,
+                    "csvs": true,
+                    "graphvizcompare": false
+                },
+                "edge_frequency_table": {
+                    "ids": [
+                        "m-tdic-base",
+                        "m-tdic-caseI"
+                    ],
+                    "edges": [
+                        [
+                            "X",
+                            "Y"
+                        ]
+                    ],
+                    "row_labels": [
+                        "fork_missing_orig_b"
+                    ],
+                    "graph_type": "skeleton",
+                    "annot": true,
+                    "annot_fontsize": 6,
+                    "show_title": true,
+                    "show_cbar": true,
+                    "figsize": null,
+                    "format": "png",
+                    "latex": true
+                },
+                "precision_recall_table": {
+                    "ids": [
+                        "m-tdic-base",
+                        "m-tdic-caseI"
+                    ],
+                    "graph_type": [
+                        "skeleton"
+                    ],
+                    "row_labels": [
+                        "fork_missing_orig_b"
+                    ],
+                    "latex_row_labels": null,
+                    "annot": true,
+                    "annot_fontsize": 6,
+                    "show_title": true,
+                    "show_cbar": true,
+                    "figsize": null,
+                    "format": "png",
+                    "latex": true
+                },
+                "mcmc_traj_plots": [],
+                "mcmc_heatmaps": [],
+                "mcmc_autocorr_plots": []
+            }
+        }
+    ],
+    "resources": {
+        "data": {
+            "iid_bin_missing": [
+                {
+                    "id": "bin_missing_2000",
+                    "standardized": false,
+                    "n": [
+                        2000
+                    ]
+                }
+            ]
+        },
+        "graph": {},
+        "parameters": {
+            "bin_bn": [
+                {
+                    "id": "binbn",
+                    "min": 0.3,
+                    "max": 0.7
+                }
+            ]
+        },
+        "structure_learning_algorithms": {
+            "tdic": [
+                {
+                    "id": "m-tdic-base",
+                    "alpha": [
+                        0.05
+                    ],
+                    "mmax": 3,
+                    "conservative": false,
+                    "majrule": true,
+                    "numCores": 1,
+                    "cl_type": "PSOCK",
+                    "verbose": true,
+                    "indepTest": "binCItest",
+                    "input_algorithm_id": null,
+                    "timeout": null,
+                    "edgeConstraints": null,
+                    "mgraph": true,
+                    "caseI_reassess": false
+                },
+                {
+                    "id": "m-tdic-caseI",
+                    "alpha": [
+                        0.05
+                    ],
+                    "mmax": 3,
+                    "conservative": false,
+                    "majrule": true,
+                    "numCores": 1,
+                    "cl_type": "PSOCK",
+                    "verbose": true,
+                    "indepTest": "binCItest",
+                    "input_algorithm_id": null,
+                    "timeout": null,
+                    "edgeConstraints": null,
+                    "mgraph": true,
+                    "caseI_reassess": true
+                }
+            ]
+        }
+    }
+}
