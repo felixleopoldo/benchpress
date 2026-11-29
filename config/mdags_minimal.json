@@ -11,6 +11,24 @@
                         1,
                         5
                     ]
+                },
+                {
+                    "graph_id": "missing_x.csv",
+                    "parameters_id": "discbn",
+                    "data_id": "disc_missing",
+                    "seed_range": [
+                        1,
+                        5
+                    ]
+                },
+                {
+                    "graph_id": "missing_xo.csv",
+                    "parameters_id": "discbn",
+                    "data_id": "disc_missing",
+                    "seed_range": [
+                        1,
+                        5
+                    ]
                 }
             ],
             "evaluation": {
@@ -47,7 +65,9 @@
                         ]
                     ],
                     "row_labels": [
-                        "fork2"
+                        "fork2",
+                        "x",
+                        "xo"
                     ],
                     "latex_row_labels": null,
                     "graph_type": "skeleton",
@@ -69,7 +89,9 @@
                         "skeleton"
                     ],
                     "row_labels": [
-                        "fork2"
+                        "fork2",
+                        "x",
+                        "xo"
                     ],
                     "latex_row_labels": null,
                     "annot": true,
@@ -205,7 +227,7 @@
                     "numCores": 1,
                     "cl_type": "PSOCK",
                     "verbose": true,
-                    "indepTest": "disCItwd",
+                    "indepTest": "flexCItwd",
                     "input_algorithm_id": null,
                     "timeout": null,
                     "edgeConstraints": null,
@@ -223,7 +245,7 @@
                     "numCores": 1,
                     "cl_type": "PSOCK",
                     "verbose": true,
-                    "indepTest": "disCItwd",
+                    "indepTest": "flexCItwd",
                     "input_algorithm_id": null,
                     "timeout": null,
                     "edgeConstraints": null,
@@ -241,7 +263,7 @@
                     "numCores": 1,
                     "cl_type": "PSOCK",
                     "verbose": true,
-                    "indepTest": "disCItwd",
+                    "indepTest": "flexCItwd",
                     "input_algorithm_id": null,
                     "timeout": null,
                     "edgeConstraints": null,

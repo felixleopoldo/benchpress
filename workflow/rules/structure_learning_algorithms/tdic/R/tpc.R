@@ -415,14 +415,23 @@ tpc <- function(suffStat, indepTest, alpha, labels, p,
 
     if (caseI_reassess) {
         print("*** Case I reassessment (between Phase III and Phase IV)")
-        # Binary data only (see issue #169); requires the raw data.frame,
-        # available as suffStat$dm for the binCItest/disCItwd convention
-        # used by this module's script.R. No-op if that's not available.
+        # Binary data only (see issue #169); requires the raw data.frame.
+        # Two suffStat conventions are supported: a wrapped list with $dm
+        # (binCItest/disCItwd) or suffStat itself already being the
+        # data.frame (flexCItwd). No-op if neither shape is present.
         if (!is.null(suffStat$dm)) {
-            caseI_result <- caseI_reassess_edges(gIII, as.data.frame(suffStat$dm), labels, alpha)
+            caseI_data <- as.data.frame(suffStat$dm)
+        } else if (is.data.frame(suffStat)) {
+            caseI_data <- suffStat
+        } else {
+            caseI_data <- NULL
+        }
+
+        if (!is.null(caseI_data)) {
+            caseI_result <- caseI_reassess_edges(gIII, caseI_data, labels, alpha)
             gIII <- caseI_result$amat
         } else {
-            warning("caseI_reassess requested but suffStat$dm is not available; skipping (binary data only).")
+            warning("caseI_reassess requested but suffStat is not in a supported shape; skipping (binary data only).")
         }
     }
 

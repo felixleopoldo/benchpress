@@ -247,6 +247,18 @@ caseI_reassess_edges <- function(amat, data, labels, alpha, M = 20, boot = TRUE)
     substantive <- labels[!startsWith(labels, "R_")]
     marks <- matrix(0, nrow(amat), ncol(amat), dimnames = dimnames(amat))
 
+    # flexCItwd (script.R) converts low-cardinality columns to factors before
+    # handing them to indepTest; binCItest/disCItwd keep them as plain
+    # numeric 0/1. Normalize to numeric 0/1 here so the glm-based imputation/
+    # test below (which assumes a numeric predictor named exactly `x`/`y`/
+    # `Zm`, not a factor's "x1"-style dummy coefficient name) behaves the
+    # same regardless of which indepTest produced this data.frame.
+    for (col in names(data)) {
+        if (is.factor(data[[col]])) {
+            data[[col]] <- as.numeric(as.character(data[[col]]))
+        }
+    }
+
     for (xi in seq_along(substantive)) {
         for (yi in seq_len(xi - 1)) {
             x <- substantive[xi]
