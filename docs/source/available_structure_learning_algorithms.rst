@@ -302,7 +302,7 @@ Modules for MCMC algorithms can be used seamlessly with the other modules. Howev
      - 
      - 
      - 
-   * - :ref:`causal-automata <causal_automata>`
+   * - :ref:`Causal Automata <causal_automata>`
      - `causal-automata <https://pypi.org/project/causal-automata/>`__
      - `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__
      - C

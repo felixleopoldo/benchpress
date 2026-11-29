@@ -1,12 +1,12 @@
 {
-    "title": "causal-automata",
-    "title_full": "Causal Automata: GPU-native causal discovery via synchronous cellular automata in JAX",
+    "title": "Causal Automata",
+    "title_full": "Causal Automata",
     "version": "0.3.6",
     "package": {
         "title": "causal-automata",
         "url": "https://pypi.org/project/causal-automata/"
     },
-    "docs_url": "https://pypi.org/project/causal-automata/",
+    "docs_url": "https://github.com/kazuyamagiwa/causal-automata",
     "outputs": [
         "adjmat"
     ],

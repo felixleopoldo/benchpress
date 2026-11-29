@@ -4,17 +4,17 @@
 :og:description: JAX-accelerated cellular automaton engine for causal discovery over continuous observational data.
 :og:image:alt: Benchpress logo
 :og:sitename: Benchpress causal discovery platform
-:og:title: causal-automata
+:og:title: Causal Automata (causal-automata)
  
 .. meta::
-    :title: causal-automata
+    :title: Causal Automata (causal-automata)
     :description: JAX-accelerated cellular automaton engine for causal discovery over continuous observational data.
 
 
 .. _causal_automata: 
 
-causal-automata 
-*****************
+Causal Automata (causal-automata)
+*********************************
 
 
 
@@ -29,7 +29,7 @@ causal-automata
    * - Language
      - `Python <https://www.python.org/>`__
    * - Docs
-     - `here <https://pypi.org/project/causal-automata/>`__
+     - `here <https://github.com/kazuyamagiwa/causal-automata>`__
    * - Paper
      - :footcite:t:`yamagiwa2026causalautomata`
    * - Graph type
@@ -50,31 +50,27 @@ causal-automata
 
 
 Causal Automata
-----------------
+---------------
 
 causal-automata :footcite:t:`yamagiwa2026causalautomata` learns a
-`DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__ with a
-synchronous `cellular automaton <https://en.wikipedia.org/wiki/Cellular_automaton>`__
+`DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__ from continuous
+observational data using a synchronous
+`cellular automaton <https://en.wikipedia.org/wiki/Cellular_automaton>`__
 compiled in `JAX <https://docs.jax.dev/en/latest/>`__ /
 `XLA <https://openxla.org/xla>`__ for
 `CPU <https://en.wikipedia.org/wiki/Central_processing_unit>`__ or
 `GPU <https://en.wikipedia.org/wiki/Graphics_processing_unit>`__.
 
-This module wraps ``CausalAutomaton.fit``. With ``threshold_death``,
-``threshold_birth``, and ``skeleton_threshold`` set to ``null``,
-`Fisher z <https://en.wikipedia.org/wiki/Fisher_transformation>`__ thresholds
-are calibrated from the sample size and ``alpha``.
+This module wraps the ``causal-automata`` Python package from
+`PyPI <https://pypi.org/project/causal-automata/>`__.
 
-The default container is CPU JAX
-(``docker://ghcr.io/kazuyamagiwa/causal_automata:0.3.6``, multi-arch
-``amd64``/``arm64``). For NVIDIA GPUs, build ``causal_automata_gpu.def``
-(or ``Dockerfile.gpu``) and run with
-`Apptainer <https://apptainer.org/docs/user/latest/>`__ ``--nv``;
-see comments in those files.
+The default container runs on CPU; for NVIDIA GPUs, build
+``causal_automata_gpu.def`` (or ``Dockerfile.gpu``) and run with
+`Apptainer <https://apptainer.org/docs/user/latest/>`__ ``--nv``.
 
-.. rubric:: Example 
+.. rubric:: Example
 
-Config file: `causal_automata.json <https://github.com/felixleopoldo/benchpress/blob/master/workflow/rules/structure_learning_algorithms/causal_automata/causal_automata.json>`_
+Config file: `causal_automata.json <https://github.com/felixleopoldo/benchpress/blob/master/workflow/rules/structure_learning_algorithms/causal_automata/causal_automata.json>`__
 
 Command:
 
