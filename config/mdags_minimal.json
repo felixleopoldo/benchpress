@@ -1,0 +1,276 @@
+{
+    "benchmark_setup": [
+        {
+            "title": "missingness_structures",
+            "data": [
+                {
+                    "graph_id": "missing_fork2.csv",
+                    "parameters_id": "discbn",
+                    "data_id": "disc_missing",
+                    "seed_range": [
+                        1,
+                        5
+                    ]
+                },
+                {
+                    "graph_id": "missing_x.csv",
+                    "parameters_id": "discbn",
+                    "data_id": "disc_missing",
+                    "seed_range": [
+                        1,
+                        5
+                    ]
+                },
+                {
+                    "graph_id": "missing_xo.csv",
+                    "parameters_id": "discbn",
+                    "data_id": "disc_missing",
+                    "seed_range": [
+                        1,
+                        5
+                    ]
+                }
+            ],
+            "evaluation": {
+                "graph_true_plots": true,
+                "graph_true_stats": false,
+                "ggally_ggpairs": false,
+                "average_adjmat": {
+                    "ids": [
+                        "mTD-IC",
+                        "mTD-IC-caseI",
+                        "TD-IC"
+                    ],
+                    "annot": true,
+                    "show_cbar": false,
+                    "show_title": false,
+                    "show_ylabel": false,
+                    "ytick_rotation": 0,
+                    "format": "png",
+                    "graph_type": [
+                        "skeleton",
+                        "pattern"
+                    ]
+                },
+                "edge_frequency_table": {
+                    "ids": [
+                        "mTD-IC",
+                        "mTD-IC-caseI",
+                        "TD-IC"
+                    ],
+                    "edges": [
+                        [
+                            "X",
+                            "Y"
+                        ]
+                    ],
+                    "row_labels": [
+                        "fork2",
+                        "x",
+                        "xo"
+                    ],
+                    "latex_row_labels": null,
+                    "graph_type": "skeleton",
+                    "annot": true,
+                    "latex": false,
+                    "annot_fontsize": 6,
+                    "show_title": true,
+                    "show_cbar": true,
+                    "figsize": null,
+                    "format": "png"
+                },
+                "precision_recall_table": {
+                    "ids": [
+                        "mTD-IC",
+                        "mTD-IC-caseI",
+                        "TD-IC"
+                    ],
+                    "graph_type": [
+                        "skeleton"
+                    ],
+                    "row_labels": [
+                        "fork2",
+                        "x",
+                        "xo"
+                    ],
+                    "latex_row_labels": null,
+                    "annot": true,
+                    "annot_fontsize": 6,
+                    "show_title": true,
+                    "show_cbar": true,
+                    "figsize": null,
+                    "format": "png",
+                    "latex": false
+                },
+                "mcmc_traj_plots": [],
+                "mcmc_heatmaps": [],
+                "mcmc_autocorr_plots": []
+            }
+        }
+    ],
+    "resources": {
+        "data": {
+            "iid": [
+                {
+                    "id": "standardized",
+                    "standardized": true,
+                    "n": [
+                        10000
+                    ]
+                },
+                {
+                    "id": "binary",
+                    "standardized": false,
+                    "n": [
+                        3000
+                    ]
+                }
+            ],
+            "iid_bin_missing": [
+                {
+                    "id": "bin_missing",
+                    "standardized": false,
+                    "n": [
+                        100
+                    ]
+                }
+            ],
+            "iid_disc_missing": [
+                {
+                    "id": "disc_missing",
+                    "standardized": false,
+                    "n": [
+                        10000
+                    ]
+                },
+                {
+                    "id": "disc_missing_small",
+                    "standardized": false,
+                    "n": [
+                        50
+                    ]
+                }
+            ],
+            "mvpc_gen_data": [
+                {
+                    "id": "missing_mvpc",
+                    "num_extra_e": 2,
+                    "num_m": 5,
+                    "mode": "mnar",
+                    "p_missing_h": 0.9,
+                    "p_missing_e": 0.1,
+                    "standardized": false,
+                    "n": 10000
+                }
+            ]
+        },
+        "graph": {
+            "pcalg_randdag": [
+                {
+                    "id": "avneigs4_p20",
+                    "max_parents": 5,
+                    "n": 10,
+                    "d": 4,
+                    "par1": null,
+                    "par2": null,
+                    "method": "er",
+                    "DAG": true
+                }
+            ]
+        },
+        "parameters": {
+            "sem_params": [
+                {
+                    "id": "SEM",
+                    "min": 0.25,
+                    "max": 1
+                }
+            ],
+            "bin_bn": [
+                {
+                    "id": "binbn",
+                    "min": 0.25,
+                    "max": 0.75
+                }
+            ],
+            "disc_bn": [
+                {
+                    "id": "discbn",
+                    "min": 0.5,
+                    "max": 0.5,
+                    "nstates": 2,
+                    "collider_effect": true,
+                    "strong_effects": true,
+                    "noisy_or": false
+                },
+                {
+                    "id": "discbn_noisy_or",
+                    "min": 0.5,
+                    "max": 0.5,
+                    "nstates": 2,
+                    "collider_effect": false,
+                    "strong_effects": false,
+                    "noisy_or": true
+                }
+            ]
+        },
+        "structure_learning_algorithms": {
+            "tdic": [
+                {
+                    "id": "mTD-IC",
+                    "alpha": [
+                        0.05
+                    ],
+                    "mmax": 4,
+                    "conservative": false,
+                    "majrule": true,
+                    "numCores": 1,
+                    "cl_type": "PSOCK",
+                    "verbose": true,
+                    "indepTest": "flexCItwd",
+                    "input_algorithm_id": null,
+                    "timeout": null,
+                    "edgeConstraints": null,
+                    "mgraph": true,
+                    "caseI_reassess": false
+                },
+                {
+                    "id": "TD-IC",
+                    "alpha": [
+                        0.05
+                    ],
+                    "mmax": 4,
+                    "conservative": false,
+                    "majrule": true,
+                    "numCores": 1,
+                    "cl_type": "PSOCK",
+                    "verbose": true,
+                    "indepTest": "flexCItwd",
+                    "input_algorithm_id": null,
+                    "timeout": null,
+                    "edgeConstraints": null,
+                    "mgraph": false,
+                    "caseI_reassess": false
+                },
+                {
+                    "id": "mTD-IC-caseI",
+                    "alpha": [
+                        0.05
+                    ],
+                    "mmax": 4,
+                    "conservative": false,
+                    "majrule": true,
+                    "numCores": 1,
+                    "cl_type": "PSOCK",
+                    "verbose": true,
+                    "indepTest": "flexCItwd",
+                    "input_algorithm_id": null,
+                    "timeout": null,
+                    "edgeConstraints": null,
+                    "mgraph": true,
+                    "caseI_reassess": true
+                }
+            ]
+        }
+    }
+}
