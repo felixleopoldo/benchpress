@@ -1,7 +1,7 @@
 causal-automata :footcite:t:`yamagiwa2026causalautomata` learns a
 `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__ with a
 synchronous `cellular automaton <https://en.wikipedia.org/wiki/Cellular_automaton>`__
-compiled in `JAX <https://docs.jax.dev/en/latest/overview.html>`__ /
+compiled in `JAX <https://docs.jax.dev/en/latest/>`__ /
 `XLA <https://openxla.org/xla>`__ for
 `CPU <https://en.wikipedia.org/wiki/Central_processing_unit>`__ or
 `GPU <https://en.wikipedia.org/wiki/Graphics_processing_unit>`__.
