@@ -1,0 +1,285 @@
+# Case I edge reassessment (Theorem 11 / Algorithms 5+6), see issue #169.
+# Binary data only. Inserted as a single call between Phase III and Phase IV
+# of tpc() in tpc.R; does not modify Phase I/II/III logic.
+
+# Algorithm 6, step 1: M_XY, the substantive variables whose missingness
+# indicator R_<var> is a common child of both x and y, using the pcalg
+# arrowhead convention already established by tpc.cons.intern (a->b iff
+# amat[a,b]==1 & amat[b,a]==0).
+common_R_children <- function(amat, x, y, labels) {
+    kids_x <- labels[amat[x, ] == 1 & amat[, x] == 0]
+    kids_y <- labels[amat[y, ] == 1 & amat[, y] == 0]
+    common <- intersect(kids_x, kids_y)
+    common <- common[startsWith(common, "R_")]
+    sub("^R_", "", common)
+}
+
+# BFS reachability on an undirected adjacency matrix, used by
+# min_separator_substantive. Returns TRUE iff target is reachable from start.
+bfs_reachable_amat <- function(start, target, adj, labels) {
+    if (start == target) {
+        return(TRUE)
+    }
+    visited <- setNames(rep(FALSE, length(labels)), labels)
+    visited[start] <- TRUE
+    queue <- start
+    while (length(queue) > 0) {
+        node <- queue[1]
+        queue <- queue[-1]
+        nbrs <- labels[adj[node, ] == 1]
+        for (nb in nbrs) {
+            if (nb == target) {
+                return(TRUE)
+            }
+            if (!visited[nb]) {
+                visited[nb] <- TRUE
+                queue <- c(queue, nb)
+            }
+        }
+    }
+    FALSE
+}
+
+# Algorithm 6, step 2: Z_XY, a minimal set d-separating x and y, restricted to
+# substantive nodes only. No R-node can ever be an ancestor of a substantive
+# variable (missingness-DAG assumption, R->V forbidden), so restricting the
+# search to `substantive` loses nothing -- Theorem 11 states Z_XY subset V.
+#
+# x,y are NOT separated by any tested subset in the actual skeleton (that's
+# why the edge survived), so this is computed fresh from the current
+# estimated structure, not read from tskeleton's own sepset slot:
+#   1. undirected adjacency restricted to substantive nodes
+#   2. moralize (marry co-parents of each node, using the directed marks)
+#   3. drop the x-y edge itself
+#   4. min-vertex-cut between x and y (vertex-split max-flow trick)
+min_separator_substantive <- function(amat, x, y, substantive) {
+    undirected <- (amat == 1 | t(amat) == 1)
+    undirected <- undirected[substantive, substantive, drop = FALSE]
+    diag(undirected) <- FALSE
+
+    moral <- undirected
+    for (child in substantive) {
+        parents <- substantive[amat[substantive, child] == 1 & amat[child, substantive] == 0]
+        if (length(parents) > 1) {
+            pairs <- combn(parents, 2)
+            for (i in seq_len(ncol(pairs))) {
+                moral[pairs[1, i], pairs[2, i]] <- TRUE
+                moral[pairs[2, i], pairs[1, i]] <- TRUE
+            }
+        }
+    }
+    moral[x, y] <- FALSE
+    moral[y, x] <- FALSE
+
+    others <- setdiff(substantive, c(x, y))
+    if (length(others) == 0) {
+        return(character(0))
+    }
+    if (!bfs_reachable_amat(x, y, moral, substantive)) {
+        return(character(0))
+    }
+
+    # Vertex-split max-flow: each "other" node v becomes v_in -> v_out (capacity
+    # 1), every original edge becomes two unit-capacity-free (effectively
+    # infinite) directed edges between the appropriate in/out endpoints. A
+    # min-vertex-cut between x and y is then a min s-t edge cut of this flow
+    # network, restricted to the v_in->v_out edges that got cut.
+    node_names <- c(x, y, paste0(others, "_in"), paste0(others, "_out"))
+    idx <- setNames(seq_along(node_names), node_names)
+    n <- length(node_names)
+    cap <- matrix(0, n, n, dimnames = list(node_names, node_names))
+    for (v in others) {
+        cap[paste0(v, "_in"), paste0(v, "_out")] <- 1
+    }
+    endpoint_out <- function(nd) if (nd %in% c(x, y)) nd else paste0(nd, "_out")
+    endpoint_in <- function(nd) if (nd %in% c(x, y)) nd else paste0(nd, "_in")
+    BIG <- 1e6
+    for (a in substantive) {
+        for (b in substantive) {
+            if (a != b && moral[a, b]) {
+                cap[endpoint_out(a), endpoint_in(b)] <- BIG
+                cap[endpoint_out(b), endpoint_in(a)] <- BIG
+            }
+        }
+    }
+
+    cut_in_nodes <- min_vertex_cut_maxflow(cap, x, y, node_names)
+    sub("_in$", "", cut_in_nodes[endsWith(cut_in_nodes, "_in")])
+}
+
+# Edmonds-Karp max-flow/min-cut on a capacity matrix; returns the names of
+# nodes on the source side of the min cut whose outgoing edge crosses it
+# (i.e. the "_in" nodes identifying which original vertices were cut).
+min_vertex_cut_maxflow <- function(cap, source, target, node_names) {
+    n <- length(node_names)
+    idx <- setNames(seq_len(n), node_names)
+    residual <- cap
+
+    bfs_path <- function() {
+        parent <- rep(NA_integer_, n)
+        visited <- rep(FALSE, n)
+        visited[idx[source]] <- TRUE
+        queue <- idx[source]
+        while (length(queue) > 0) {
+            u <- queue[1]; queue <- queue[-1]
+            for (v in which(residual[u, ] > 0)) {
+                if (!visited[v]) {
+                    visited[v] <- TRUE
+                    parent[v] <- u
+                    if (v == idx[target]) {
+                        return(parent)
+                    }
+                    queue <- c(queue, v)
+                }
+            }
+        }
+        NULL
+    }
+
+    repeat {
+        parent <- bfs_path()
+        if (is.null(parent)) break
+        path_flow <- Inf
+        v <- idx[target]
+        while (v != idx[source]) {
+            u <- parent[v]
+            path_flow <- min(path_flow, residual[u, v])
+            v <- u
+        }
+        v <- idx[target]
+        while (v != idx[source]) {
+            u <- parent[v]
+            residual[u, v] <- residual[u, v] - path_flow
+            residual[v, u] <- residual[v, u] + path_flow
+            v <- u
+        }
+    }
+
+    # nodes reachable from source in the residual graph = source side of cut
+    reachable <- rep(FALSE, n)
+    reachable[idx[source]] <- TRUE
+    queue <- idx[source]
+    while (length(queue) > 0) {
+        u <- queue[1]; queue <- queue[-1]
+        for (v in which(residual[u, ] > 0)) {
+            if (!reachable[v]) {
+                reachable[v] <- TRUE
+                queue <- c(queue, v)
+            }
+        }
+    }
+    node_names[reachable & !(node_names %in% c(source, target))]
+}
+
+# Algorithm 5 (M-imputation + bootstrap + Rubin's rules version, per the
+# calibration comparison in issue #169: literal single-imputation measured at
+# 16-75% correct removal rate; this version at 88-94%).
+#
+# Builds `response ~ t1 * t2 * ...` (fully saturated interactions), rather
+# than reformulate()'s default additive `+` join. An additive formula can
+# induce spurious coefficients when the true CPT is OR-like/interactive
+# across the conditioning terms (see issue #169 Motivation); saturating is
+# the fix validated in the prototype (Y ~ X + Z1*Z2, generalized here to an
+# arbitrary term list). Falls back to an intercept-only model if `terms` is
+# empty.
+saturated_formula <- function(response, terms) {
+    rhs <- if (length(terms) == 0) "1" else paste(terms, collapse = " * ")
+    as.formula(paste(response, "~", rhs))
+}
+
+# Zm: the active, partly-observed separator(s) (N_XY) to impute.
+# Z: the full separating set (Zm subset Z); Zo = Z \ Zm is conditioned on
+# directly, no imputation needed.
+reassess_edge_rubin <- function(data, x, y, Z, Zm, alpha, M = 20, boot = TRUE) {
+    Zo <- setdiff(Z, Zm)
+    ests <- numeric(M)
+    vars <- numeric(M)
+
+    for (m in seq_len(M)) {
+        d <- data
+        if (boot) {
+            d <- d[sample(nrow(d), nrow(d), replace = TRUE), ]
+        }
+        cc <- d[complete.cases(d[, c(x, y, Z), drop = FALSE]), ]
+
+        # P(Zm | X, Y, Zo) -- conditioning on Y too (not just X) is essential:
+        # Zm is the active separator precisely because its own missingness R_Zm
+        # is a collider on X and Y, so the complete-case subsample used to fit
+        # this model is itself collider-selected on both X and Y.
+        imp_formula <- saturated_formula(Zm, c(x, y, Zo))
+        imp_model <- glm(imp_formula, family = binomial, data = cc)
+
+        missing_rows <- is.na(d[[Zm]])
+        if (any(missing_rows)) {
+            p_hat <- predict(imp_model, newdata = d[missing_rows, , drop = FALSE], type = "response")
+            d[[Zm]][missing_rows] <- rbinom(sum(missing_rows), 1, p_hat)
+        }
+
+        test_formula <- saturated_formula(y, c(x, Z))
+        fit <- glm(test_formula, family = binomial, data = d)
+        # x is a plain numeric 0/1 column (not a factor), so its main-effect
+        # coefficient name is exactly `x` -- no need to disambiguate against
+        # interaction-term names like "x:Z" that a grep match could catch.
+        ests[m] <- coef(fit)[x]
+        vars[m] <- vcov(fit)[x, x]
+    }
+
+    Qbar <- mean(ests)
+    Ubar <- mean(vars)
+    B <- var(ests)
+    Tvar <- Ubar + (1 + 1 / M) * B
+    stat <- Qbar / sqrt(Tvar)
+    pval <- 2 * pnorm(-abs(stat))
+
+    list(remove = (pval > alpha), pval = pval)
+}
+
+# Entry point. Inserted in tpc.R between Phase III and Phase IV:
+#   result <- caseI_reassess_edges(gIII, data, labels, alpha)
+#   gIII <- result$amat
+#
+# Returns list(amat, marks): `amat` is a clean 0/1 adjacency matrix, safe to
+# feed into as(., "graphNEL") for Phase IV. `marks` is diagnostic only, same
+# shape as amat, with -1 at edges removed by this function specifically (0/1
+# unused value in this codebase's binary amat convention) -- it is never fed
+# back into graph construction.
+caseI_reassess_edges <- function(amat, data, labels, alpha, M = 20, boot = TRUE) {
+    substantive <- labels[!startsWith(labels, "R_")]
+    marks <- matrix(0, nrow(amat), ncol(amat), dimnames = dimnames(amat))
+
+    for (xi in seq_along(substantive)) {
+        for (yi in seq_len(xi - 1)) {
+            x <- substantive[xi]
+            y <- substantive[yi]
+            if (amat[x, y] == 0 && amat[y, x] == 0) {
+                next # not adjacent, nothing to reassess
+            }
+
+            M_XY <- common_R_children(amat, x, y, labels)
+            if (length(M_XY) == 0) {
+                next
+            }
+
+            Z_XY <- min_separator_substantive(amat, x, y, substantive)
+            N_XY <- intersect(M_XY, Z_XY)
+            if (length(N_XY) == 0) {
+                next
+            }
+
+            # NOTE: only the first active separator is imputed/tested when
+            # |N_XY| > 1. Joint imputation over several Zm vars at once is
+            # untested (see issue #169, Open Questions) -- reassess_edge_rubin
+            # and its glm-based imputation model assume a single Zm response.
+            decision <- reassess_edge_rubin(data, x, y, Z = Z_XY, Zm = N_XY[1],
+                                             alpha = alpha, M = M, boot = boot)
+            if (decision$remove) {
+                amat[x, y] <- 0
+                amat[y, x] <- 0
+                marks[x, y] <- -1
+                marks[y, x] <- -1
+            }
+        }
+    }
+
+    list(amat = amat, marks = marks)
+}

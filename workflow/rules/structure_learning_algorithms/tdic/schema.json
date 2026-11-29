@@ -17,12 +17,17 @@
             "mgraph": {
                 "description": "If true, augment data with missingness-indicator nodes R_<variable> and forbid edges accordingly (m-graph style). If false, learn structure on substantive variables only.",
                 "type": "boolean"
+            },
+            "caseI_reassess": {
+                "description": "If true, reassess surviving substantive edges for Case I missingness bias (Theorem 11 / Algorithms 5+6) between Phase III and Phase IV. Binary data only; requires mgraph=true (no R_<variable> nodes to detect otherwise). If false, tpc() behaves exactly as before this feature.",
+                "type": "boolean"
             }
         },
         "required": [
             "id",
             "timeout",
-            "mgraph"
+            "mgraph",
+            "caseI_reassess"
         ],
         "examples": [
             {

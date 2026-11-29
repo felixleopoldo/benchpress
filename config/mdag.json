@@ -338,7 +338,8 @@
                     "input_algorithm_id": null,
                     "timeout": null,
                     "edgeConstraints": null,
-                    "mgraph": true
+                    "mgraph": true,
+                    "caseI_reassess": false
                 },
                 {
                     "id": "TD-IC",
@@ -357,7 +358,8 @@
                     "input_algorithm_id": null,
                     "timeout": null,
                     "edgeConstraints": null,
-                    "mgraph": false
+                    "mgraph": false,
+                    "caseI_reassess": false
                 }
             ],
             "mice": [

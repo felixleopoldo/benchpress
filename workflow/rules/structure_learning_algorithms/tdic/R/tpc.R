@@ -177,7 +177,8 @@ tpc <- function(suffStat, indepTest, alpha, labels, p,
                 tiers = NULL, context.all = NULL, context.tier = NULL,
                 verbose = FALSE,
                 numCores = NULL, cl.type = "PSOCK",
-                clusterexport = NULL) {
+                clusterexport = NULL,
+                caseI_reassess = FALSE) {
     cl <- match.call()
     if (!missing(p)) {
         stopifnot(is.numeric(p), length(p <- as.integer(p)) == 1, p >= 2)
@@ -410,6 +411,19 @@ tpc <- function(suffStat, indepTest, alpha, labels, p,
     ## edges in forbArrowList:
     for (r in forbArrowList) {
         gIII[r[1], r[2]] <- 0
+    }
+
+    if (caseI_reassess) {
+        print("*** Case I reassessment (between Phase III and Phase IV)")
+        # Binary data only (see issue #169); requires the raw data.frame,
+        # available as suffStat$dm for the binCItest/disCItwd convention
+        # used by this module's script.R. No-op if that's not available.
+        if (!is.null(suffStat$dm)) {
+            caseI_result <- caseI_reassess_edges(gIII, suffStat$dm, labels, alpha)
+            gIII <- caseI_result$amat
+        } else {
+            warning("caseI_reassess requested but suffStat$dm is not available; skipping (binary data only).")
+        }
     }
 
     print("**** Phase IV")
