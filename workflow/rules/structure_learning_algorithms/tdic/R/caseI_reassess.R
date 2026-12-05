@@ -40,6 +40,33 @@ bfs_reachable_amat <- function(start, target, adj, labels) {
     FALSE
 }
 
+# Nodes reachable from `starts` by following only RESOLVED directed edges
+# forward (a->b iff amat[a,b]==1 & amat[b,a]==0). Unresolved/circle edges are
+# not followed, since we don't yet know their direction -- this is a
+# deliberately conservative (under-approximate) descendant set: a node is
+# only excluded by min_separator_substantive below if it is a CONFIRMED
+# descendant, never merely a possible one.
+definite_descendants <- function(amat, starts, labels) {
+    amat <- amat[labels, labels, drop = FALSE]
+    visited <- setNames(rep(FALSE, length(labels)), labels)
+    visited[starts] <- TRUE
+    queue <- starts
+    result <- c()
+    while (length(queue) > 0) {
+        node <- queue[1]
+        queue <- queue[-1]
+        kids <- labels[amat[node, ] == 1 & amat[, node] == 0]
+        for (k in kids) {
+            if (!visited[k]) {
+                visited[k] <- TRUE
+                queue <- c(queue, k)
+                result <- c(result, k)
+            }
+        }
+    }
+    result
+}
+
 # Algorithm 6, step 2: Z_XY, a minimal set d-separating x and y, restricted to
 # substantive nodes only. No R-node can ever be an ancestor of a substantive
 # variable (missingness-DAG assumption, R->V forbidden), so restricting the
@@ -48,11 +75,21 @@ bfs_reachable_amat <- function(start, target, adj, labels) {
 # x,y are NOT separated by any tested subset in the actual skeleton (that's
 # why the edge survived), so this is computed fresh from the current
 # estimated structure, not read from tskeleton's own sepset slot:
+#   0. drop confirmed descendants of x or y (e.g. a Case II collider child):
+#      moralizing/cutting over a descendant is not a valid d-separator -- a
+#      path through a collider is already blocked unless you condition on
+#      it, so including the collider as a cut candidate is wrong, not just
+#      imprecise. Ancestors and nodes of unknown status are kept (safe to
+#      over-include at this stage; Case I's validated fork-structure test
+#      cases never hit this, since their separator is a genuine ancestor).
 #   1. undirected adjacency restricted to substantive nodes
 #   2. moralize (marry co-parents of each node, using the directed marks)
 #   3. drop the x-y edge itself
 #   4. min-vertex-cut between x and y (vertex-split max-flow trick)
 min_separator_substantive <- function(amat, x, y, substantive) {
+    descendants_xy <- setdiff(definite_descendants(amat, c(x, y), substantive), c(x, y))
+    substantive <- setdiff(substantive, descendants_xy)
+
     undirected <- (amat == 1 | t(amat) == 1)
     undirected <- undirected[substantive, substantive, drop = FALSE]
     diag(undirected) <- FALSE
