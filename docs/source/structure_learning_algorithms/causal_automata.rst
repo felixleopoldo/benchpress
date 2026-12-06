@@ -114,3 +114,5 @@ Command:
       }
     ]
 
+.. footbibliography::
+
