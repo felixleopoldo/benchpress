@@ -1,0 +1,25 @@
+{
+    "title": "Causal Automata",
+    "title_full": "Causal Automata",
+    "version": "0.3.6",
+    "package": {
+        "title": "causal-automata",
+        "url": "https://pypi.org/project/causal-automata/"
+    },
+    "docs_url": "https://github.com/kazuyamagiwa/causal-automata",
+    "outputs": [
+        "adjmat"
+    ],
+    "graph_types": [
+        "DAG"
+    ],
+    "meta_description": "JAX-accelerated cellular automaton engine for causal discovery over continuous observational data.",
+    "data_types": [
+        "continuous"
+    ],
+    "data_missingness": [],
+    "intervention_types": [],
+    "mcmc": false,
+    "edge_constraints": false,
+    "language": "Python"
+}

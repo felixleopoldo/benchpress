@@ -18,6 +18,7 @@ Algorithms
     structure_learning_algorithms/tetrad_boss
     structure_learning_algorithms/breaking_bad
     structure_learning_algorithms/gcastle_corl
+    structure_learning_algorithms/causal_automata
     structure_learning_algorithms/athomas_jtsamplers
     structure_learning_algorithms/corr_thresh
     structure_learning_algorithms/gcastle_direct_lingam
@@ -144,6 +145,14 @@ Modules for MCMC algorithms can be used seamlessly with the other modules. Howev
    * - :ref:`Breaking Bad <breaking_bad>`
      - `breaking-bad <https://github.com/LGAI-Research/breaking-bad>`__
      - `CPDAG <https://search.r-project.org/CRAN/refmans/pcalg/html/dag2cpdag.html>`__
+     - C
+     - 
+     - 
+     - 
+     - 
+   * - :ref:`Causal Automata <causal_automata>`
+     - `causal-automata <https://pypi.org/project/causal-automata/>`__
+     - `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__
      - C
      - 
      - 
