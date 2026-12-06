@@ -13,8 +13,8 @@
 
 .. _causal_automata: 
 
-Causal Automata (causal-automata)
-*********************************
+Causal Automata (causal-automata) 
+**********************************
 
 
 
@@ -31,7 +31,7 @@ Causal Automata (causal-automata)
    * - Docs
      - `here <https://github.com/kazuyamagiwa/causal-automata>`__
    * - Paper
-     - :footcite:t:`yamagiwa2026causalautomata`
+     - 
    * - Graph type
      - `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__
    * - MCMC
@@ -49,10 +49,14 @@ Causal Automata (causal-automata)
 
 
 
-Causal Automata
----------------
 
-causal-automata :footcite:t:`yamagiwa2026causalautomata` learns a
+Causal Automata 
+-------------------
+
+
+This module wraps the ``causal-automata`` Python package from
+`PyPI <https://pypi.org/project/causal-automata/>`__.
+causal-automata learns a
 `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__ from continuous
 observational data using a synchronous
 `cellular automaton <https://en.wikipedia.org/wiki/Cellular_automaton>`__
@@ -60,9 +64,6 @@ compiled in `JAX <https://docs.jax.dev/en/latest/>`__ /
 `XLA <https://openxla.org/xla>`__ for
 `CPU <https://en.wikipedia.org/wiki/Central_processing_unit>`__ or
 `GPU <https://en.wikipedia.org/wiki/Graphics_processing_unit>`__.
-
-This module wraps the ``causal-automata`` Python package from
-`PyPI <https://pypi.org/project/causal-automata/>`__.
 
 The default container runs on CPU; for NVIDIA GPUs, build
 ``causal_automata_gpu.def`` (or ``Dockerfile.gpu``) and run with
@@ -77,6 +78,18 @@ Command:
 .. code:: bash
 
     snakemake --cores all --use-singularity --configfile workflow/rules/structure_learning_algorithms/causal_automata/causal_automata.json
+
+
+.. rubric:: Some fields described 
+* ``alpha`` Two-sided significance for Fisher z calibration when death, birth, and skeleton thresholds are null (default 0.01). 
+* ``fuzzy`` Keep continuous edge weights during ticks; binarize only at the end. 
+* ``k`` Conditioning-set size for death/birth partial correlations. null uses the package default from the sample size. 
+* ``learning_rate`` Elevation learning rate. 
+* ``multihop`` Enable 2-hop gravity pulls. 
+* ``skeleton_threshold`` Absolute correlation threshold for the initial undirected skeleton. null uses the package default aligned with the calibrated birth threshold. 
+* ``threshold_birth`` Partial-correlation threshold for edge birth. null = 1.2 times the calibrated death threshold. 
+* ``threshold_death`` Partial-correlation threshold for edge death. null = Fisher z from sample size and alpha. 
+* ``ticks`` Number of synchronous cellular automaton ticks. 
 
 
 .. rubric:: Example JSON
@@ -101,4 +114,3 @@ Command:
       }
     ]
 
-.. footbibliography::

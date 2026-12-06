@@ -18,6 +18,7 @@ Algorithms
     structure_learning_algorithms/tetrad_boss
     structure_learning_algorithms/breaking_bad
     structure_learning_algorithms/gcastle_corl
+    structure_learning_algorithms/causal_automata
     structure_learning_algorithms/athomas_jtsamplers
     structure_learning_algorithms/corr_thresh
     structure_learning_algorithms/gcastle_direct_lingam
@@ -76,7 +77,6 @@ Algorithms
     structure_learning_algorithms/huge_tiger
     structure_learning_algorithms/bips_tpc
     structure_learning_algorithms/bnlearn_tabu
-    structure_learning_algorithms/causal_automata
 
 
 Benchpress provides access to a wide range of open-source packages for causal discovery and structure learning such as `pcalg <https://cran.r-project.org/web/packages/pcalg/>`__, `BDgraph <https://cran.r-project.org/web/packages/BDgraph/>`__, `gCastle <https://github.com/huawei-noah/trustworthyAI/tree/master/gcastle>`__, `TETRAD <https://github.com/cmu-phil/tetrad>`__, `bnlearn <https://www.bnlearn.com/>`__, `causal-learn <https://github.com/cmu-phil/causal-learn>`__, and many others, making it easy to use and compare different algorithms within a unified framework.
@@ -145,6 +145,14 @@ Modules for MCMC algorithms can be used seamlessly with the other modules. Howev
    * - :ref:`Breaking Bad <breaking_bad>`
      - `breaking-bad <https://github.com/LGAI-Research/breaking-bad>`__
      - `CPDAG <https://search.r-project.org/CRAN/refmans/pcalg/html/dag2cpdag.html>`__
+     - C
+     - 
+     - 
+     - 
+     - 
+   * - :ref:`Causal Automata <causal_automata>`
+     - `causal-automata <https://pypi.org/project/causal-automata/>`__
+     - `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__
      - C
      - 
      - 
@@ -588,14 +596,6 @@ Modules for MCMC algorithms can be used seamlessly with the other modules. Howev
      - C, D, M
      - 
      - :ref:`Yes <edge_constraints>`
-     - 
-     - 
-   * - :ref:`causal-automata <causal_automata>`
-     - `causal-automata <https://pypi.org/project/causal-automata/>`__
-     - `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__
-     - C
-     - 
-     - 
      - 
      - 
 
