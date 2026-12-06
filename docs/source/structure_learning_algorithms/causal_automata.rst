@@ -45,7 +45,7 @@ Causal Automata (causal-automata)
    * - Intervention type
      - 
    * - Docker 
-     - `ghcr.io/kazuyamagiwa/causal_automata:0.3.6 <https://github.com/kazuyamagiwa/benchpress/pkgs/container/causal_automata>`__
+     - `ghcr.io/kazuyamagiwa/causal_automata:0.3.6 <https://hub.docker.com/r/ghcr.io/kazuyamagiwa/tags>`__
 
 
 

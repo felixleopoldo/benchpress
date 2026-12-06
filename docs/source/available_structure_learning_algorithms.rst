@@ -154,10 +154,10 @@ Modules for MCMC algorithms can be used seamlessly with the other modules. Howev
      - `causal-automata <https://pypi.org/project/causal-automata/>`__
      - `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__
      - C
-     -
-     -
-     -
-     -
+     - 
+     - 
+     - 
+     - 
    * - :ref:`Chordal graph samplers <athomas_jtsamplers>`
      - `A. Thomas <https://medicine.utah.edu/faculty/alun-thomas>`__
      - `DG <https://en.wikipedia.org/wiki/Chordal_graph>`__
