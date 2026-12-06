@@ -18,6 +18,7 @@ Algorithms
     structure_learning_algorithms/tetrad_boss
     structure_learning_algorithms/breaking_bad
     structure_learning_algorithms/gcastle_corl
+    structure_learning_algorithms/causal_automata
     structure_learning_algorithms/athomas_jtsamplers
     structure_learning_algorithms/corr_thresh
     structure_learning_algorithms/gcastle_direct_lingam
@@ -149,6 +150,14 @@ Modules for MCMC algorithms can be used seamlessly with the other modules. Howev
      - 
      - 
      - 
+   * - :ref:`Causal Automata <causal_automata>`
+     - `causal-automata <https://pypi.org/project/causal-automata/>`__
+     - `DAG <https://en.wikipedia.org/wiki/Directed_acyclic_graph>`__
+     - C
+     -
+     -
+     -
+     -
    * - :ref:`Chordal graph samplers <athomas_jtsamplers>`
      - `A. Thomas <https://medicine.utah.edu/faculty/alun-thomas>`__
      - `DG <https://en.wikipedia.org/wiki/Chordal_graph>`__
