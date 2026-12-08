@@ -224,7 +224,67 @@ saturated_formula <- function(response, terms) {
     as.formula(paste(response, "~", rhs))
 }
 
-# Zm: the active, partly-observed separator(s) (N_XY) to impute.
+# Joint imputation for |Zm| > 1, per Algorithm 5 as literally written in the
+# paper: "Estimate P(Zm | X,Y,Zo)" is a single JOINT distribution over the
+# whole Zm vector, not separate univariate models fit one variable at a
+# time. A one-at-a-time approach hits a circular-dependency problem the
+# moment a row is missing on more than one Zm variable simultaneously (that
+# row's imputation model for Z1 would need Z3 as a predictor, but Z3 is
+# *also* NA for that exact row) -- fitting the joint sidesteps this
+# entirely, since no Zm variable is ever used as a predictor for another.
+#
+# All predictors here are binary (this codebase's documented scope), so a
+# saturated multinomial model over the joint Zm combination is mathematically
+# identical to stratifying complete rows by exact predictor value and
+# sampling from the empirical joint proportions within each stratum (same
+# equivalence already relied on elsewhere between saturated logistic
+# regression and per-stratum proportions) -- implemented this way to avoid
+# a new model-fitting dependency.
+#
+# CAVEAT verified empirically (not in this repo's test suite, |Z|=1
+# everywhere there): the imputation itself is correct (checked directly on
+# a small hand-built dataset -- it reproduces the exact value consistent
+# with whichever Zm variable is already observed per row), but the FINAL
+# test formula in reassess_edge_rubin (`y ~ x * Z`) is saturated and scales
+# as 2^|Z|. Once |Z| >= 2 this can hit complete/quasi-separation in one of
+# the resulting cells (observed: coefficient diverging to ~-16 with SE
+# ~4600, washing out a true, strong effect) -- a general property of
+# saturated binary models with sparse cells, not a flaw in this imputation
+# step. Mitigating that (e.g. a less-than-fully-saturated test formula once
+# |Z| is large, or a bias-reduced fitting method) is out of scope here.
+joint_impute_Zm <- function(d, cc, Zm, predictors) {
+    combo_key <- function(df, cols) do.call(paste, c(as.list(df[, cols, drop = FALSE]), sep = "_"))
+
+    pool_by_stratum <- split(combo_key(cc, Zm), combo_key(cc, predictors))
+
+    missing_any <- !complete.cases(d[, Zm, drop = FALSE])
+    for (i in which(missing_any)) {
+        key <- combo_key(d[i, , drop = FALSE], predictors)
+        pool <- pool_by_stratum[[key]]
+        if (is.null(pool) || length(pool) == 0) {
+            next # no complete-case data for this exact stratum; leave as NA
+        }
+
+        observed <- !is.na(d[i, Zm])
+        if (any(observed)) {
+            pool_vals <- do.call(rbind, strsplit(pool, "_"))
+            target <- as.numeric(d[i, Zm][observed])
+            consistent <- apply(pool_vals[, observed, drop = FALSE], 1, function(r) all(as.numeric(r) == target))
+            pool <- pool[consistent]
+            if (length(pool) == 0) {
+                next
+            }
+        }
+
+        draw <- as.numeric(strsplit(sample(pool, 1), "_")[[1]])
+        d[i, Zm[!observed]] <- draw[!observed]
+    }
+    d
+}
+
+# Zm: the active, partly-observed separator(s) (N_XY) to impute -- a vector,
+# possibly length > 1 (see joint_impute_Zm above for why length > 1 is
+# handled jointly rather than one variable at a time).
 # Z: the full separating set (Zm subset Z); Zo = Z \ Zm is conditioned on
 # directly, no imputation needed.
 #
@@ -250,18 +310,22 @@ reassess_edge_rubin <- function(data, x, y, Z, Zm, alpha, M = 20, boot = TRUE,
         }
         cc <- d[complete.cases(d[, c(x, y, Z, extra_predictors), drop = FALSE]), ]
 
-        # P(Zm | predictors) -- conditioning on Y too (not just X), when Y is
-        # among the predictors, is essential: Zm is the active separator
-        # precisely because its own missingness R_Zm is a collider on X and
-        # Y, so the complete-case subsample used to fit this model is itself
-        # collider-selected on both X and Y.
-        imp_formula <- saturated_formula(Zm, predictors)
-        imp_model <- glm(imp_formula, family = binomial, data = cc)
+        if (length(Zm) == 1) {
+            # P(Zm | predictors) -- conditioning on Y too (not just X), when Y
+            # is among the predictors, is essential: Zm is the active
+            # separator precisely because its own missingness R_Zm is a
+            # collider on X and Y, so the complete-case subsample used to fit
+            # this model is itself collider-selected on both X and Y.
+            imp_formula <- saturated_formula(Zm, predictors)
+            imp_model <- glm(imp_formula, family = binomial, data = cc)
 
-        missing_rows <- is.na(d[[Zm]])
-        if (any(missing_rows)) {
-            p_hat <- predict(imp_model, newdata = d[missing_rows, , drop = FALSE], type = "response")
-            d[[Zm]][missing_rows] <- rbinom(sum(missing_rows), 1, p_hat)
+            missing_rows <- is.na(d[[Zm]])
+            if (any(missing_rows)) {
+                p_hat <- predict(imp_model, newdata = d[missing_rows, , drop = FALSE], type = "response")
+                d[[Zm]][missing_rows] <- rbinom(sum(missing_rows), 1, p_hat)
+            }
+        } else {
+            d <- joint_impute_Zm(d, cc, Zm, predictors)
         }
 
         test_formula <- saturated_formula(y, c(x, Z))
@@ -327,11 +391,11 @@ caseI_reassess_edges <- function(amat, data, labels, alpha, M = 20, boot = TRUE)
                 next
             }
 
-            # NOTE: only the first active separator is imputed/tested when
-            # |N_XY| > 1. Joint imputation over several Zm vars at once is
-            # untested (see issue #169, Open Questions) -- reassess_edge_rubin
-            # and its glm-based imputation model assume a single Zm response.
-            decision <- reassess_edge_rubin(data, x, y, Z = Z_XY, Zm = N_XY[1],
+            # All of N_XY is imputed jointly when |N_XY| > 1 (see
+            # joint_impute_Zm in reassess_edge_rubin, matching Algorithm 5 as
+            # literally written: P(Zm | X,Y,Zo) is a single joint
+            # distribution over the whole Zm vector).
+            decision <- reassess_edge_rubin(data, x, y, Z = Z_XY, Zm = N_XY,
                                              alpha = alpha, M = M, boot = boot)
             if (decision$remove) {
                 amat[x, y] <- 0

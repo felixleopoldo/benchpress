@@ -116,8 +116,9 @@ caseII_identify <- function(amat, x, y, substantive, labels) {
 # the "only one case applies per edge" simplifying assumption (not solved
 # more generally here, see issue #171 Open Questions).
 #
-# N_XY[1] (x, y, or an intermediate Z-variable) is imputed via Case I's
-# reassess_edge_rubin, with W_XY passed as extra_predictors: W is needed to
+# N_XY (x, y, and/or intermediate Z-variables, imputed jointly if more than
+# one) is imputed via Case I's reassess_edge_rubin, with W_XY passed as
+# extra_predictors: W is needed to
 # correctly debias the imputation (it's the collider whose descendant's
 # missingness caused the selection bias), but must never appear in the
 # final test formula itself, since conditioning on a collider there would
@@ -145,12 +146,12 @@ caseII_reassess_edges <- function(amat, data, labels, alpha, M = 20, boot = TRUE
                 next
             }
 
-            # NOTE: only the first active variable is imputed/tested when
-            # |N_XY| > 1; multiple W_XY colliders are all passed as extra
-            # predictors jointly. Both untested beyond the single-W,
-            # single-active-variable scenarios validated in the prototype
-            # (see issue #171 Open Questions).
-            decision <- reassess_edge_rubin(data, x, y, Z = id$Z_XY, Zm = id$N_XY[1],
+            # All of N_XY is imputed jointly when |N_XY| > 1 (see
+            # joint_impute_Zm in caseI_reassess.R). Multiple W_XY colliders
+            # are passed as extra predictors jointly -- that combination is
+            # untested beyond the single-W scenarios validated in the
+            # prototype (see issue #171 Open Questions).
+            decision <- reassess_edge_rubin(data, x, y, Z = id$Z_XY, Zm = id$N_XY,
                                              alpha = alpha, M = M, boot = boot,
                                              extra_predictors = id$W_XY)
             if (decision$remove) {
