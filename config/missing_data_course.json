@@ -280,7 +280,8 @@
                     "timeout": null,
                     "edgeConstraints": null,
                     "mgraph": true,
-                    "caseI_reassess": false
+                    "caseI_reassess": false,
+                    "caseII_reassess": false
                 },
                 {
                     "id": "tdic",
@@ -298,7 +299,8 @@
                     "timeout": null,
                     "edgeConstraints": null,
                     "mgraph": false,
-                    "caseI_reassess": false
+                    "caseI_reassess": false,
+                    "caseII_reassess": false
                 }
             ],
             "mice": [

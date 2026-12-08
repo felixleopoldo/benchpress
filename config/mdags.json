@@ -516,7 +516,8 @@
                     "timeout": null,
                     "edgeConstraints": null,
                     "mgraph": true,
-                    "caseI_reassess": false
+                    "caseI_reassess": false,
+                    "caseII_reassess": false
                 },
                 {
                     "id": "TD-IC",
@@ -534,7 +535,8 @@
                     "timeout": null,
                     "edgeConstraints": null,
                     "mgraph": false,
-                    "caseI_reassess": false
+                    "caseI_reassess": false,
+                    "caseII_reassess": false
                 }
             ],
             "mice": [

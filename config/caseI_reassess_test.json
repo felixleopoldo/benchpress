@@ -118,7 +118,8 @@
                     "timeout": null,
                     "edgeConstraints": null,
                     "mgraph": true,
-                    "caseI_reassess": false
+                    "caseI_reassess": false,
+                    "caseII_reassess": false
                 },
                 {
                     "id": "m-tdic-caseI",
@@ -136,7 +137,8 @@
                     "timeout": null,
                     "edgeConstraints": null,
                     "mgraph": true,
-                    "caseI_reassess": true
+                    "caseI_reassess": true,
+                    "caseII_reassess": false
                 }
             ]
         }
