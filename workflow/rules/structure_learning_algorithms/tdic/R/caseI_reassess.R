@@ -227,8 +227,19 @@ saturated_formula <- function(response, terms) {
 # Zm: the active, partly-observed separator(s) (N_XY) to impute.
 # Z: the full separating set (Zm subset Z); Zo = Z \ Zm is conditioned on
 # directly, no imputation needed.
-reassess_edge_rubin <- function(data, x, y, Z, Zm, alpha, M = 20, boot = TRUE) {
+#
+# extra_predictors: additional imputation-only covariates, never included in
+# the final test formula. Needed by Case II (issue #171): its active
+# variable can be x or y itself (unlike Case I, where Zm is always an
+# ordinary Z-variable and both x,y are always valid predictors), and its
+# correction requires conditioning the imputation on the identified collider
+# W -- which must NOT appear in the final independence test, since W is a
+# collider, not a legitimate separator. Default empty, so existing Case I
+# call sites (predictors = c(x, y, Zo), Zm never x or y) are unaffected.
+reassess_edge_rubin <- function(data, x, y, Z, Zm, alpha, M = 20, boot = TRUE,
+                                 extra_predictors = character(0)) {
     Zo <- setdiff(Z, Zm)
+    predictors <- unique(c(setdiff(c(x, y), Zm), Zo, extra_predictors))
     ests <- numeric(M)
     vars <- numeric(M)
 
@@ -237,13 +248,14 @@ reassess_edge_rubin <- function(data, x, y, Z, Zm, alpha, M = 20, boot = TRUE) {
         if (boot) {
             d <- d[sample(nrow(d), nrow(d), replace = TRUE), ]
         }
-        cc <- d[complete.cases(d[, c(x, y, Z), drop = FALSE]), ]
+        cc <- d[complete.cases(d[, c(x, y, Z, extra_predictors), drop = FALSE]), ]
 
-        # P(Zm | X, Y, Zo) -- conditioning on Y too (not just X) is essential:
-        # Zm is the active separator precisely because its own missingness R_Zm
-        # is a collider on X and Y, so the complete-case subsample used to fit
-        # this model is itself collider-selected on both X and Y.
-        imp_formula <- saturated_formula(Zm, c(x, y, Zo))
+        # P(Zm | predictors) -- conditioning on Y too (not just X), when Y is
+        # among the predictors, is essential: Zm is the active separator
+        # precisely because its own missingness R_Zm is a collider on X and
+        # Y, so the complete-case subsample used to fit this model is itself
+        # collider-selected on both X and Y.
+        imp_formula <- saturated_formula(Zm, predictors)
         imp_model <- glm(imp_formula, family = binomial, data = cc)
 
         missing_rows <- is.na(d[[Zm]])

@@ -178,7 +178,8 @@ tpc <- function(suffStat, indepTest, alpha, labels, p,
                 verbose = FALSE,
                 numCores = NULL, cl.type = "PSOCK",
                 clusterexport = NULL,
-                caseI_reassess = FALSE) {
+                caseI_reassess = FALSE,
+                caseII_reassess = FALSE) {
     cl <- match.call()
     if (!missing(p)) {
         stopifnot(is.numeric(p), length(p <- as.integer(p)) == 1, p >= 2)
@@ -413,26 +414,33 @@ tpc <- function(suffStat, indepTest, alpha, labels, p,
         gIII[r[1], r[2]] <- 0
     }
 
-    if (caseI_reassess) {
-        print("*** Case I reassessment (between Phase III and Phase IV)")
-        # Binary data only (see issue #169); requires the raw data.frame.
-        # Two suffStat conventions are supported: a wrapped list with $dm
-        # (binCItest/disCItwd) or suffStat itself already being the
-        # data.frame (flexCItwd). No-op if neither shape is present.
+    if (caseI_reassess || caseII_reassess) {
+        # Binary data only (see issues #169/#171); requires the raw
+        # data.frame. Two suffStat conventions are supported: a wrapped list
+        # with $dm (binCItest/disCItwd) or suffStat itself already being the
+        # data.frame (flexCItwd). NULL if neither shape is present.
         if (!is.null(suffStat$dm)) {
-            caseI_data <- as.data.frame(suffStat$dm)
+            reassess_data <- as.data.frame(suffStat$dm)
         } else if (is.data.frame(suffStat)) {
-            caseI_data <- suffStat
+            reassess_data <- suffStat
         } else {
-            caseI_data <- NULL
+            reassess_data <- NULL
         }
+        if (is.null(reassess_data)) {
+            warning("caseI_reassess/caseII_reassess requested but suffStat is not in a supported shape; skipping (binary data only).")
+        }
+    }
 
-        if (!is.null(caseI_data)) {
-            caseI_result <- caseI_reassess_edges(gIII, caseI_data, labels, alpha)
-            gIII <- caseI_result$amat
-        } else {
-            warning("caseI_reassess requested but suffStat is not in a supported shape; skipping (binary data only).")
-        }
+    if (caseI_reassess && !is.null(reassess_data)) {
+        print("*** Case I reassessment (between Phase III and Phase IV)")
+        caseI_result <- caseI_reassess_edges(gIII, reassess_data, labels, alpha)
+        gIII <- caseI_result$amat
+    }
+
+    if (caseII_reassess && !is.null(reassess_data)) {
+        print("*** Case II reassessment (between Phase III and Phase IV, after Case I)")
+        caseII_result <- caseII_reassess_edges(gIII, reassess_data, labels, alpha)
+        gIII <- caseII_result$amat
     }
 
     print("**** Phase IV")

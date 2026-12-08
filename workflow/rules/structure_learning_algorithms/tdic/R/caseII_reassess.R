@@ -1,0 +1,166 @@
+# Case II edge reassessment (Theorem 11 / Algorithms 6+8), see issue #171.
+# Binary data only. Inserted as a single call right after
+# caseI_reassess_edges() between Phase III and Phase IV of tpc() in tpc.R;
+# operates only on edges that survived Case I, matching the paper's
+# "Algorithm 8 runs on edges not identified by Algorithm 7 [Case I
+# identification]" ordering. Does not modify Phase I/II/III logic, nor
+# caseI_reassess_edges() itself.
+#
+# Relies on helpers already defined in caseI_reassess.R (sourced before this
+# file in script.R): min_separator_substantive, saturated_formula,
+# reassess_edge_rubin.
+
+# Algorithm 8, step 1: W_XY, the substantive (non-R) colliders forming a
+# v-structure with both x and y -- i.e. a direct common child, same
+# arrowhead convention as common_R_children, but not filtered to R_-nodes
+# (an R_-node common child is Case I's scenario, handled separately).
+v_structure_colliders_substantive <- function(amat, x, y, labels) {
+    kids_x <- labels[amat[x, ] == 1 & amat[, x] == 0]
+    kids_y <- labels[amat[y, ] == 1 & amat[, y] == 0]
+    common <- intersect(kids_x, kids_y)
+    common[!startsWith(common, "R_")]
+}
+
+# Algorithm 8, step 2: nodes reachable from `starts` (W_XY) via a CLEAN
+# undirected path in the skeleton with `exclude` (i.e. {x,y}) removed
+# entirely -- not just as endpoints. Operationalizes "is R a POTENTIAL
+# descendant of W": an unresolved (circle) edge never blocks, since its
+# direction isn't known yet; the only thing that blocks a step is entering a
+# node via one confirmed parent edge and trying to continue via a
+# DIFFERENT confirmed parent edge of that same node (the standard
+# d-separation "unconditioned collider blocks a path" rule). A node with an
+# unrelated, unused extra parent is still fine to pass THROUGH via its
+# normal child edge (e.g. K -> R_Y, not touching K's other parent S) --
+# we're simply never allowed to step onto or through that other parent-edge.
+undirected_reachable_excluding <- function(amat, starts, exclude, labels) {
+    keep <- setdiff(labels, exclude)
+    amat_k <- amat[keep, keep, drop = FALSE]
+    undirected <- (amat_k == 1 | t(amat_k) == 1)
+    is_parent <- function(p, c) amat_k[p, c] == 1 & amat_k[c, p] == 0  # confirmed p -> c
+
+    starts <- intersect(starts, keep)
+    visited <- setNames(rep(FALSE, length(keep)), keep)
+    visited[starts] <- TRUE
+    queue_node <- starts
+    queue_from <- rep(NA_character_, length(starts))
+    result <- c()
+
+    while (length(queue_node) > 0) {
+        node <- queue_node[1]
+        from <- queue_from[1]
+        queue_node <- queue_node[-1]
+        queue_from <- queue_from[-1]
+
+        entered_via_parent_edge <- !is.na(from) && is_parent(from, node)
+
+        nbrs <- keep[undirected[node, ] == 1]
+        for (nb in nbrs) {
+            if (visited[nb]) next
+            zigzag <- entered_via_parent_edge && is_parent(nb, node)
+            if (zigzag) next  # forbidden: both converging edges of a collider
+
+            visited[nb] <- TRUE
+            result <- c(result, nb)
+            queue_node <- c(queue_node, nb)
+            queue_from <- c(queue_from, node)
+        }
+    }
+    result
+}
+
+# Algorithm 8 (Case II identification), steps 1-5. Z_XY reuses Case I's
+# min_separator_substantive unchanged -- Theorem 11 states the same minimal
+# separator computation applies to both cases. N_XY unions in {x,y}
+# themselves (unlike Case I's N_XY = M_XY intersect Z_XY): Case II's active
+# variable can be x or y's OWN missingness, not just an intermediate
+# Z-variable.
+#
+# W_XY in the returned list is filtered down to only the colliders that
+# actually have a path to the R-variable(s) backing the final N_XY --
+# reachability is computed PER STARTING COLLIDER (not merged) so this
+# provenance is available. An irrelevant v-structure collider of x,y with
+# no connection to the active R at all must never be passed on as an extra
+# imputation predictor downstream: it would only add sparsity (more cells
+# in the saturated formula) for zero debiasing benefit.
+caseII_identify <- function(amat, x, y, substantive, labels) {
+    W_XY <- v_structure_colliders_substantive(amat, x, y, labels)
+    if (length(W_XY) == 0) {
+        return(list(W_XY = character(0), M_XY = character(0),
+                    Z_XY = character(0), N_XY = character(0)))
+    }
+
+    reachable_per_w <- lapply(W_XY, function(w) {
+        undirected_reachable_excluding(amat, w, c(x, y), labels)
+    })
+    names(reachable_per_w) <- W_XY
+
+    reachable <- unique(unlist(reachable_per_w, use.names = FALSE))
+    R_XY <- reachable[startsWith(reachable, "R_")]
+    M_XY <- sub("^R_", "", R_XY)
+    Z_XY <- min_separator_substantive(amat, x, y, substantive)
+    N_XY <- intersect(M_XY, union(Z_XY, c(x, y)))
+
+    relevant_R <- paste0("R_", N_XY)
+    W_relevant <- W_XY[sapply(W_XY, function(w) any(relevant_R %in% reachable_per_w[[w]]))]
+
+    list(W_XY = W_relevant, M_XY = M_XY, Z_XY = Z_XY, N_XY = N_XY)
+}
+
+# Entry point. Inserted in tpc.R immediately after caseI_reassess_edges():
+#   result <- caseII_reassess_edges(gIII, data, labels, alpha)
+#   gIII <- result$amat
+#
+# Only evaluates edges still present in `amat` -- i.e. edges Case I has
+# already removed are never reconsidered here, matching the paper's
+# "Algorithm 8 runs on edges not identified by Algorithm 7" ordering, and
+# the "only one case applies per edge" simplifying assumption (not solved
+# more generally here, see issue #171 Open Questions).
+#
+# N_XY[1] (x, y, or an intermediate Z-variable) is imputed via Case I's
+# reassess_edge_rubin, with W_XY passed as extra_predictors: W is needed to
+# correctly debias the imputation (it's the collider whose descendant's
+# missingness caused the selection bias), but must never appear in the
+# final test formula itself, since conditioning on a collider there would
+# reintroduce exactly the bias being corrected for.
+caseII_reassess_edges <- function(amat, data, labels, alpha, M = 20, boot = TRUE) {
+    substantive <- labels[!startsWith(labels, "R_")]
+    marks <- matrix(0, nrow(amat), ncol(amat), dimnames = dimnames(amat))
+
+    for (col in names(data)) {
+        if (is.factor(data[[col]])) {
+            data[[col]] <- as.numeric(as.character(data[[col]]))
+        }
+    }
+
+    for (xi in seq_along(substantive)) {
+        for (yi in seq_len(xi - 1)) {
+            x <- substantive[xi]
+            y <- substantive[yi]
+            if (amat[x, y] == 0 && amat[y, x] == 0) {
+                next # not adjacent, nothing to reassess
+            }
+
+            id <- caseII_identify(amat, x, y, substantive, labels)
+            if (length(id$N_XY) == 0) {
+                next
+            }
+
+            # NOTE: only the first active variable is imputed/tested when
+            # |N_XY| > 1; multiple W_XY colliders are all passed as extra
+            # predictors jointly. Both untested beyond the single-W,
+            # single-active-variable scenarios validated in the prototype
+            # (see issue #171 Open Questions).
+            decision <- reassess_edge_rubin(data, x, y, Z = id$Z_XY, Zm = id$N_XY[1],
+                                             alpha = alpha, M = M, boot = boot,
+                                             extra_predictors = id$W_XY)
+            if (decision$remove) {
+                amat[x, y] <- 0
+                amat[y, x] <- 0
+                marks[x, y] <- -1
+                marks[y, x] <- -1
+            }
+        }
+    }
+
+    list(amat = amat, marks = marks)
+}

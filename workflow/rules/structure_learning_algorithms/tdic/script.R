@@ -7,6 +7,7 @@ source("workflow/rules/structure_learning_algorithms/tdic/micd/flexCItwd.R")
 source("workflow/rules/structure_learning_algorithms/tdic/R/tpc.R")
 source("workflow/rules/structure_learning_algorithms/tdic/R/tskeleton.R")
 source("workflow/rules/structure_learning_algorithms/tdic/R/caseI_reassess.R")
+source("workflow/rules/structure_learning_algorithms/tdic/R/caseII_reassess.R")
 source("workflow/rules/structure_learning_algorithms/tpc/R/tpc_cons_intern.R")
 source("workflow/rules/structure_learning_algorithms/tpc/R/MeeksRules.R")
 source("workflow/rules/structure_learning_algorithms/tdic/R/tpc-package.R")
@@ -33,6 +34,7 @@ wrapper <- function() {
     cl_type <- snakemake@wildcards[["cl_type"]]
     mgraph <- as.logical(snakemake@wildcards[["mgraph"]])
     caseI_reassess <- as.logical(snakemake@wildcards[["caseI_reassess"]])
+    caseII_reassess <- as.logical(snakemake@wildcards[["caseII_reassess"]])
 
     data <- read.csv(filename_data, check.names = FALSE)
 
@@ -171,7 +173,8 @@ wrapper <- function() {
         context.all = context.all,
         context.tier = context.tier,
         verbose = verbose,
-        caseI_reassess = caseI_reassess
+        caseI_reassess = caseI_reassess,
+        caseII_reassess = caseII_reassess
     )
 
     totaltime <- proc.time()[1] - start

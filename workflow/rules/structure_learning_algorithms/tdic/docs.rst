@@ -13,3 +13,10 @@ This flag appears as a Snakemake wildcard and in output paths as ``mgraph={value
 - ``false`` (default): No change to existing behaviour.
 
 This flag appears as a Snakemake wildcard and in output paths as ``caseI_reassess={value}``.
+
+**``caseII_reassess`` (boolean)**
+
+- ``true``: Immediately after ``caseI_reassess`` (if also enabled), reassess surviving substantive edges for Case II missingness bias (Theorem 11 / Algorithms 6+8): an edge X-Y can survive the skeleton phase even when spurious if X and Y have a direct common child (collider) W, and some descendant of W has missingness that induces complete-case selection bias on the collider. Where identified, the active variable (which may be X or Y itself, not just an intermediate separator variable as in Case I) is reassessed the same way as Case I -- multiple imputation (M=20, bootstrap-resampled) combined with Rubin's rules -- with W added as an extra imputation-only predictor, never included in the final independence test itself (conditioning on a collider there would reintroduce the bias being corrected for). Binary data only, and has no effect unless ``mgraph=true``.
+- ``false`` (default): No change to existing behaviour.
+
+This flag appears as a Snakemake wildcard and in output paths as ``caseII_reassess={value}``.
