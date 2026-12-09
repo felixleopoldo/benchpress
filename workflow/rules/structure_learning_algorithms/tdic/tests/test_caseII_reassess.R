@@ -18,6 +18,17 @@ amat_from_edges <- function(edges, nodes) {
     amat
 }
 
+# Both directions set -- an unresolved/circle mark, as Phase III leaves any
+# edge it couldn't orient (in particular every edge of a SHIELDED triple,
+# which v-structure detection always skips).
+unresolve <- function(amat, pairs) {
+    for (p in pairs) {
+        amat[p[1], p[2]] <- 1
+        amat[p[2], p[1]] <- 1
+    }
+    amat
+}
+
 run_case <- function(label, edges, nodes, x, y, expected_N, expected_W = NULL) {
     amat <- amat_from_edges(edges, nodes)
     substantive <- nodes[!startsWith(nodes, "R_")]
@@ -83,5 +94,23 @@ nodes6 <- c("X", "Y", "W1", "W2", "R_Y")
 edges6 <- data.frame(from = c("X", "Y", "X", "Y", "W2"), to = c("W1", "W1", "W2", "W2", "R_Y"))
 run_case("Case 6: two colliders, only one relevant (W1 filtered out)",
          edges6, nodes6, "X", "Y", c("Y"), expected_W = c("W2"))
+
+# Case 7: the realistic scenario that motivated this fix (issue #171). X,Y
+# ARE adjacent (the spurious edge that survived Phase III, unresolved --
+# matching real pipeline output), which makes the X-W-Y triple SHIELDED, so
+# standard v-structure detection would never mark W's edges to X,Y as
+# confirmed arrowheads -- only W->R_Y is confirmed (R-nodes are always
+# oriented away from their substantive parent). Before this fix, W_XY
+# required a confirmed collider mark here and always came back empty.
+nodes7 <- c("X", "Y", "W", "R_Y")
+amat7 <- matrix(0, 4, 4, dimnames = list(nodes7, nodes7))
+amat7 <- unresolve(amat7, list(c("X", "Y"), c("X", "W"), c("Y", "W")))
+amat7["W", "R_Y"] <- 1
+id7 <- caseII_identify(amat7, "X", "Y", c("X", "Y", "W"), nodes7)
+cat("--- Case 7: shielded triple (X,Y adjacent, W's edges unresolved) ---\n")
+cat("W_XY:", paste(id7$W_XY, collapse = ","), "\n")
+cat("N_XY:", paste(id7$N_XY, collapse = ","), "\n")
+if (!setequal(id7$N_XY, c("Y"))) stop("Case 7 failed: expected N_XY={Y}, got ", paste(id7$N_XY, collapse = ","))
+cat("Expected N_XY: Y -> MATCH\n\n")
 
 cat("All cases passed.\n")

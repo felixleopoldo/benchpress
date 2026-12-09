@@ -10,28 +10,36 @@
 # file in script.R): min_separator_substantive, saturated_formula,
 # reassess_edge_rubin.
 
-# Algorithm 8, step 1: W_XY, the substantive (non-R) colliders forming a
-# v-structure with both x and y -- i.e. a direct common child, same
-# arrowhead convention as common_R_children, but not filtered to R_-nodes
-# (an R_-node common child is Case I's scenario, handled separately).
-v_structure_colliders_substantive <- function(amat, x, y, labels) {
-    kids_x <- labels[amat[x, ] == 1 & amat[, x] == 0]
-    kids_y <- labels[amat[y, ] == 1 & amat[, y] == 0]
-    common <- intersect(kids_x, kids_y)
+# Algorithm 8, step 1 (revised): W_XY, the substantive (non-R) nodes
+# adjacent to BOTH x and y -- plain adjacency, NOT restricted to confirmed
+# v-structure colliders. caseII_identify is only ever called on an (x,y)
+# pair that IS adjacent (caseII_reassess_edges already filters to that),
+# which makes every such triple x-W-y SHIELDED by definition -- and
+# standard v-structure detection explicitly skips shielded triples (see
+# tpc_cons_intern.R: "only those where candidate parents are not
+# neighbours"). So a confirmed collider arrowhead at W can never exist
+# here even when W genuinely is one; requiring it would make Case II
+# structurally unable to fire on exactly the edges it exists to fix.
+# Direction is recovered implicitly in step 2 below instead, via the
+# "v-structure free path" requirement, not by checking marks at this step.
+common_neighbors_substantive <- function(amat, x, y, labels) {
+    undirected <- (amat == 1 | t(amat) == 1)
+    common <- intersect(labels[undirected[x, ] == 1], labels[undirected[y, ] == 1])
     common[!startsWith(common, "R_")]
 }
 
-# Algorithm 8, step 2: nodes reachable from `starts` (W_XY) via a CLEAN
-# undirected path in the skeleton with `exclude` (i.e. {x,y}) removed
-# entirely -- not just as endpoints. Operationalizes "is R a POTENTIAL
-# descendant of W": an unresolved (circle) edge never blocks, since its
-# direction isn't known yet; the only thing that blocks a step is entering a
-# node via one confirmed parent edge and trying to continue via a
-# DIFFERENT confirmed parent edge of that same node (the standard
-# d-separation "unconditioned collider blocks a path" rule). A node with an
-# unrelated, unused extra parent is still fine to pass THROUGH via its
-# normal child edge (e.g. K -> R_Y, not touching K's other parent S) --
-# we're simply never allowed to step onto or through that other parent-edge.
+# Algorithm 8, step 2: nodes reachable from `starts` (W_XY) via a path in
+# the skeleton with `exclude` (i.e. {x,y}) removed entirely -- not just as
+# endpoints -- that is free of confirmed v-structures (the paper's own
+# phrasing: a "v-structure free path"). An unresolved (circle) edge never
+# blocks, since its direction isn't known yet -- only a CONFIRMED collider
+# blocks: entering a node via one confirmed parent edge and trying to
+# continue via a DIFFERENT confirmed parent edge of that same node (the
+# standard d-separation "unconditioned collider blocks a path" rule). A
+# node with an unrelated, unused extra parent is still fine to pass THROUGH
+# via its normal child edge (e.g. K -> R_Y, not touching K's other parent
+# S) -- we're simply never allowed to step onto or through that other
+# parent-edge.
 undirected_reachable_excluding <- function(amat, starts, exclude, labels) {
     keep <- setdiff(labels, exclude)
     amat_k <- amat[keep, keep, drop = FALSE]
@@ -43,7 +51,7 @@ undirected_reachable_excluding <- function(amat, starts, exclude, labels) {
     visited[starts] <- TRUE
     queue_node <- starts
     queue_from <- rep(NA_character_, length(starts))
-    result <- c()
+    result <- character(0)
 
     while (length(queue_node) > 0) {
         node <- queue_node[1]
@@ -83,7 +91,7 @@ undirected_reachable_excluding <- function(amat, starts, exclude, labels) {
 # imputation predictor downstream: it would only add sparsity (more cells
 # in the saturated formula) for zero debiasing benefit.
 caseII_identify <- function(amat, x, y, substantive, labels) {
-    W_XY <- v_structure_colliders_substantive(amat, x, y, labels)
+    W_XY <- common_neighbors_substantive(amat, x, y, labels)
     if (length(W_XY) == 0) {
         return(list(W_XY = character(0), M_XY = character(0),
                     Z_XY = character(0), N_XY = character(0)))
