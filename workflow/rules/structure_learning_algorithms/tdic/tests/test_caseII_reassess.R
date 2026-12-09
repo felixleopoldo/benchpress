@@ -109,8 +109,18 @@ amat7["W", "R_Y"] <- 1
 id7 <- caseII_identify(amat7, "X", "Y", c("X", "Y", "W"), nodes7)
 cat("--- Case 7: shielded triple (X,Y adjacent, W's edges unresolved) ---\n")
 cat("W_XY:", paste(id7$W_XY, collapse = ","), "\n")
+cat("Z_XY:", paste(id7$Z_XY, collapse = ","), "\n")
 cat("N_XY:", paste(id7$N_XY, collapse = ","), "\n")
 if (!setequal(id7$N_XY, c("Y"))) stop("Case 7 failed: expected N_XY={Y}, got ", paste(id7$N_XY, collapse = ","))
-cat("Expected N_XY: Y -> MATCH\n\n")
+# Z_XY must NOT contain W: min_separator_substantive's graph-theoretic
+# min-cut has no way to know W is a suspected collider when its edges to
+# x,y are unresolved (not a confirmed descendant), so it can legitimately
+# return {W} as "the" separator -- that must be stripped before use,
+# since conditioning on it in the final test reintroduces the bias being
+# corrected for. Confirmed on real pipeline data: leaving W in Z_XY
+# collapsed the test's p-value to ~1e-8; stripping it gave ~0.55 on the
+# identical dataset and identification (see issue #171).
+if ("W" %in% id7$Z_XY) stop("Case 7 failed: Z_XY must not contain the identified collider W, got ", paste(id7$Z_XY, collapse = ","))
+cat("Expected N_XY: Y, Z_XY excludes W -> MATCH\n\n")
 
 cat("All cases passed.\n")

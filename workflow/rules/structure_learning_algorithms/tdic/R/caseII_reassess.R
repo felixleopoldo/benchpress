@@ -111,6 +111,18 @@ caseII_identify <- function(amat, x, y, substantive, labels) {
     relevant_R <- paste0("R_", N_XY)
     W_relevant <- W_XY[sapply(W_XY, function(w) any(relevant_R %in% reachable_per_w[[w]]))]
 
+    # Z_XY must never contain a node just identified as a relevant collider.
+    # min_separator_substantive doesn't know about W_XY at all, and when the
+    # x-W-y triple is unresolved (the realistic case -- unconfirmed marks,
+    # see common_neighbors_substantive above), W can legitimately come back
+    # as the graph-theoretic min-cut separator (the only path between x,y)
+    # even though it's exactly the collider the whole correction exists to
+    # debias, not a genuine separator. Conditioning on it in the final test
+    # formula would reintroduce that same bias (verified on real pipeline
+    # data: the test's p-value collapsed to ~1e-8 with W left in Z_XY,
+    # vs ~0.6 once stripped, for the identical dataset and identification).
+    Z_XY <- setdiff(Z_XY, W_relevant)
+
     list(W_XY = W_relevant, M_XY = M_XY, Z_XY = Z_XY, N_XY = N_XY)
 }
 
