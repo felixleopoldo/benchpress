@@ -87,8 +87,19 @@ definite_descendants <- function(amat, starts, labels) {
 #   3. drop the x-y edge itself
 #   4. min-vertex-cut between x and y (vertex-split max-flow trick)
 min_separator_substantive <- function(amat, x, y, substantive) {
-    descendants_xy <- setdiff(definite_descendants(amat, c(x, y), substantive), c(x, y))
-    substantive <- setdiff(substantive, descendants_xy)
+    # Exclude only CONFIRMED COMMON descendants (of both x AND y) -- a true
+    # collider, which is never a valid separator. A node that is a
+    # descendant of just one of x,y (e.g. a mediator on a genuine x->z->y
+    # chain, simultaneously a descendant of x and an ANCESTOR of y) is a
+    # perfectly legitimate separator and must not be excluded here -- using
+    # the union instead of the intersection wrongly excluded exactly this
+    # case (verified on the Tu et al. Fig 2.1 structure, missing_tu1b.csv:
+    # Z_XY came back empty instead of {Z}).
+    common_descendants <- intersect(
+        definite_descendants(amat, x, substantive),
+        definite_descendants(amat, y, substantive)
+    )
+    substantive <- setdiff(substantive, common_descendants)
 
     undirected <- (amat == 1 | t(amat) == 1)
     undirected <- undirected[substantive, substantive, drop = FALSE]

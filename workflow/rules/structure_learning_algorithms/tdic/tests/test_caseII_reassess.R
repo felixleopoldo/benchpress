@@ -123,4 +123,31 @@ if (!setequal(id7$N_XY, c("Y"))) stop("Case 7 failed: expected N_XY={Y}, got ", 
 if ("W" %in% id7$Z_XY) stop("Case 7 failed: Z_XY must not contain the identified collider W, got ", paste(id7$Z_XY, collapse = ","))
 cat("Expected N_XY: Y, Z_XY excludes W -> MATCH\n\n")
 
+# Case 8: Tu et al. Fig 2.1 (missing_tu1b.csv) -- X and Y have a genuine
+# causal chain (X->Z->Y, Z a real mediator) AND, separately, a collider W
+# (X->W<-Y, W->R_Y). Z is a descendant of x but an ANCESTOR of y, never a
+# descendant of BOTH -- so it must stay a legitimate Z_XY candidate. Before
+# this fix, min_separator_substantive excluded any node that was a
+# confirmed descendant of EITHER x or y (the union), not just nodes that
+# are a descendant of BOTH (the intersection, i.e. a true common
+# descendant / collider) -- which silently dropped Z from Z_XY entirely
+# (came back empty instead of {Z}).
+nodes8 <- c("X", "Y", "Z", "W", "R_Y")
+amat8 <- matrix(0, 5, 5, dimnames = list(nodes8, nodes8))
+amat8["X", "Z"] <- 1
+amat8["X", "W"] <- 1
+amat8["Y", "W"] <- 1
+amat8["Z", "Y"] <- 1
+amat8["W", "R_Y"] <- 1
+amat8 <- unresolve(amat8, list(c("X", "Y"))) # the spurious edge under test
+id8 <- caseII_identify(amat8, "X", "Y", c("X", "Y", "Z", "W"), nodes8)
+cat("--- Case 8: Tu et al. Fig 2.1 (mediator Z + collider W coexist) ---\n")
+cat("W_XY:", paste(id8$W_XY, collapse = ","), "\n")
+cat("Z_XY:", paste(id8$Z_XY, collapse = ","), "\n")
+cat("N_XY:", paste(id8$N_XY, collapse = ","), "\n")
+if (!setequal(id8$W_XY, c("W"))) stop("Case 8 failed: expected W_XY={W} (Z must be filtered out, no path to R_Y), got ", paste(id8$W_XY, collapse = ","))
+if (!setequal(id8$Z_XY, c("Z"))) stop("Case 8 failed: expected Z_XY={Z} (a legitimate mediator, not a collider), got ", paste(id8$Z_XY, collapse = ","))
+if (!setequal(id8$N_XY, c("Y"))) stop("Case 8 failed: expected N_XY={Y}, got ", paste(id8$N_XY, collapse = ","))
+cat("Expected W_XY={W}, Z_XY={Z}, N_XY={Y} -> MATCH\n\n")
+
 cat("All cases passed.\n")
