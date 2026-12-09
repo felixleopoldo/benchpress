@@ -123,25 +123,19 @@ if (!setequal(id7$N_XY, c("Y"))) stop("Case 7 failed: expected N_XY={Y}, got ", 
 if ("W" %in% id7$Z_XY) stop("Case 7 failed: Z_XY must not contain the identified collider W, got ", paste(id7$Z_XY, collapse = ","))
 cat("Expected N_XY: Y, Z_XY excludes W -> MATCH\n\n")
 
-# Case 8: Tu et al. Fig 2.1 (missing_tu1b.csv) -- X and Y have a genuine
-# causal chain (X->Z->Y, Z a real mediator) AND, separately, a collider W
-# (X->W<-Y, W->R_Y). Z is a descendant of x but an ANCESTOR of y, never a
-# descendant of BOTH -- so it must stay a legitimate Z_XY candidate. Before
-# this fix, min_separator_substantive excluded any node that was a
-# confirmed descendant of EITHER x or y (the union), not just nodes that
-# are a descendant of BOTH (the intersection, i.e. a true common
-# descendant / collider) -- which silently dropped Z from Z_XY entirely
-# (came back empty instead of {Z}).
+# Case 8: Tu et al. Fig 2.1 (missing_tu1b.csv), built REALISTICALLY -- every
+# edge unresolved except W->R_Y (the only thing ever confirmed: an R-node's
+# forced direction). At this pipeline stage no v-structure here ever gets
+# confirmed at all: W-X-Y is shielded (same reason as Case 7), and Z has
+# only one parent in the true graph, so it's never even a v-structure
+# candidate. X and Y have a genuine causal chain (X->Z->Y, Z a real
+# mediator) AND, separately, a collider W (X->W<-Y, W->R_Y).
 nodes8 <- c("X", "Y", "Z", "W", "R_Y")
 amat8 <- matrix(0, 5, 5, dimnames = list(nodes8, nodes8))
-amat8["X", "Z"] <- 1
-amat8["X", "W"] <- 1
-amat8["Y", "W"] <- 1
-amat8["Z", "Y"] <- 1
+amat8 <- unresolve(amat8, list(c("X", "Y"), c("X", "Z"), c("Z", "Y"), c("X", "W"), c("Y", "W")))
 amat8["W", "R_Y"] <- 1
-amat8 <- unresolve(amat8, list(c("X", "Y"))) # the spurious edge under test
 id8 <- caseII_identify(amat8, "X", "Y", c("X", "Y", "Z", "W"), nodes8)
-cat("--- Case 8: Tu et al. Fig 2.1 (mediator Z + collider W coexist) ---\n")
+cat("--- Case 8: Tu et al. Fig 2.1, realistic (everything unresolved) ---\n")
 cat("W_XY:", paste(id8$W_XY, collapse = ","), "\n")
 cat("Z_XY:", paste(id8$Z_XY, collapse = ","), "\n")
 cat("N_XY:", paste(id8$N_XY, collapse = ","), "\n")
@@ -149,5 +143,29 @@ if (!setequal(id8$W_XY, c("W"))) stop("Case 8 failed: expected W_XY={W} (Z must 
 if (!setequal(id8$Z_XY, c("Z"))) stop("Case 8 failed: expected Z_XY={Z} (a legitimate mediator, not a collider), got ", paste(id8$Z_XY, collapse = ","))
 if (!setequal(id8$N_XY, c("Y"))) stop("Case 8 failed: expected N_XY={Y}, got ", paste(id8$N_XY, collapse = ","))
 cat("Expected W_XY={W}, Z_XY={Z}, N_XY={Y} -> MATCH\n\n")
+
+# Case 9: the union-vs-intersection distinction (fixed alongside Case 8,
+# see issue #171) does NOT actually get exercised by Tu1b in isolation --
+# nothing there ever gets a confirmed arrowhead except w->R_Y, so even the
+# old (buggy) union-based exclusion happened to give the right answer on
+# that graph specifically (verified directly). The bug only bites when a
+# legitimate separator candidate picks up a confirmed arrowhead from a
+# v-structure it's directly part of with x or y itself. Constructed
+# directly: Z is a candidate separator for x,y (y-Z unresolved, the
+# mediator edge never gets oriented at this stage), but Z is ALSO the
+# confirmed collider of x->Z<-C (x,C unshielded, so THIS v-structure does
+# get confirmed) -- making Z a confirmed descendant of x without being a
+# confirmed descendant of y. The old union-based check wrongly excluded Z
+# anyway (confirmed: old code gives Z_XY={}); Z must survive here.
+nodes9 <- c("X", "Y", "Z", "C")
+amat9 <- matrix(0, 4, 4, dimnames = list(nodes9, nodes9))
+amat9 <- unresolve(amat9, list(c("X", "Y"), c("Z", "Y")))
+amat9["X", "Z"] <- 1 # confirmed: x -> Z (v-structure x->Z<-C, x,C unshielded)
+amat9["C", "Z"] <- 1 # confirmed: C -> Z
+id9 <- caseII_identify(amat9, "X", "Y", c("X", "Y", "Z", "C"), nodes9)
+cat("--- Case 9: union-vs-intersection, Z confirmed descendant of x only ---\n")
+cat("Z_XY:", paste(id9$Z_XY, collapse = ","), "\n")
+if (!("Z" %in% id9$Z_XY)) stop("Case 9 failed: Z must remain a valid separator candidate, Z_XY=", paste(id9$Z_XY, collapse = ","))
+cat("Expected Z_XY to include Z -> MATCH\n\n")
 
 cat("All cases passed.\n")
