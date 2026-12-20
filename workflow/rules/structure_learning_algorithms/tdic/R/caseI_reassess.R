@@ -307,10 +307,21 @@ joint_impute_Zm <- function(d, cc, Zm, predictors) {
 # W -- which must NOT appear in the final independence test, since W is a
 # collider, not a legitimate separator. Default empty, so existing Case I
 # call sites (predictors = c(x, y, Zo), Zm never x or y) are unaffected.
+#
+# extra_predictors can itself overlap Zm: caseII_identify's W_relevant (the
+# node passed as extra_predictors) and N_XY (Zm) can both come back as the
+# SAME variable -- e.g. when that node is simultaneously a common neighbor
+# of x,y with its own R-indicator as a direct child, AND the only available
+# graph-theoretic separator (so it's also swept into Z_XY before the
+# W-stripping fix, then back out via the {x,y} intersect into N_XY).
+# Using a variable as a predictor of itself crashes downstream (confirmed
+# on a real cluster run: "subscript out of bounds" in predict.lm, from
+# model.matrix silently dropping the duplicated response term) -- strip it
+# here defensively, regardless of how the overlap arose upstream.
 reassess_edge_rubin <- function(data, x, y, Z, Zm, alpha, M = 20, boot = TRUE,
                                  extra_predictors = character(0)) {
     Zo <- setdiff(Z, Zm)
-    predictors <- unique(c(setdiff(c(x, y), Zm), Zo, extra_predictors))
+    predictors <- unique(c(setdiff(c(x, y), Zm), Zo, setdiff(extra_predictors, Zm)))
     ests <- numeric(M)
     vars <- numeric(M)
 

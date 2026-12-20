@@ -168,4 +168,33 @@ cat("Z_XY:", paste(id9$Z_XY, collapse = ","), "\n")
 if (!("Z" %in% id9$Z_XY)) stop("Case 9 failed: Z must remain a valid separator candidate, Z_XY=", paste(id9$Z_XY, collapse = ","))
 cat("Expected Z_XY to include Z -> MATCH\n\n")
 
+# Case 10: N_XY and W_XY can legitimately come back as the SAME variable
+# (confirmed on a real cluster run -- crashed with "subscript out of
+# bounds" in predict.lm, from model.matrix silently dropping a duplicated
+# response/predictor term). V is simultaneously: a common neighbor of x,y
+# (candidate W_XY, unresolved edges to both), has its own R_V as a direct
+# child (so its own missingness reaches M_XY trivially, zero-hop), and is
+# the ONLY available graph-theoretic separator between x,y (so it lands in
+# N_XY too, via the {x,y} intersect). caseII_identify itself doesn't need
+# to prevent this overlap -- reassess_edge_rubin must simply never use a
+# variable as a predictor of itself, regardless of how the overlap arose.
+nodes10 <- c("X", "Y", "V", "R_V")
+amat10 <- matrix(0, 4, 4, dimnames = list(nodes10, nodes10))
+amat10 <- unresolve(amat10, list(c("X", "Y"), c("X", "V"), c("Y", "V")))
+amat10["V", "R_V"] <- 1
+id10 <- caseII_identify(amat10, "X", "Y", c("X", "Y", "V"), nodes10)
+cat("--- Case 10: N_XY and W_XY overlap (same variable, both roles) ---\n")
+cat("W_XY:", paste(id10$W_XY, collapse = ","), " N_XY:", paste(id10$N_XY, collapse = ","), "\n")
+if (!any(id10$N_XY %in% id10$W_XY)) stop("Case 10 setup failed: expected N_XY and W_XY to overlap (that's the scenario under test), got W_XY=",
+                                          paste(id10$W_XY, collapse = ","), " N_XY=", paste(id10$N_XY, collapse = ","))
+d10 <- data.frame(X = rbinom(500, 1, 0.5), Y = rbinom(500, 1, 0.5))
+d10$V <- rbinom(500, 1, ifelse(d10$X == 1 | d10$Y == 1, 0.9, 0.05))
+d10$V[rbinom(500, 1, ifelse(d10$V == 1, 0.1, 0.9)) == 0] <- NA
+res10 <- tryCatch(
+    reassess_edge_rubin(d10, "X", "Y", Z = id10$Z_XY, Zm = id10$N_XY, alpha = 0.05, M = 5, boot = TRUE, extra_predictors = id10$W_XY),
+    error = function(e) conditionMessage(e)
+)
+if (!is.list(res10)) stop("Case 10 failed: reassess_edge_rubin crashed on overlapping N_XY/W_XY: ", res10)
+cat("No crash -- pval=", res10$pval, "-> MATCH\n\n")
+
 cat("All cases passed.\n")
