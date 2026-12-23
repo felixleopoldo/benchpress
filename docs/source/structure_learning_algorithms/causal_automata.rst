@@ -92,11 +92,15 @@ The grid is `ER <https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93R%C3%A9nyi_mod
 
 Config file: ``workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_notears.json``
 
+Use the GPU container for ``causal-automata`` (``causal_automata_gpu.def``).
+Linear NOTEARS stays on the CPU gCastle image.
+
 Command:
 
 .. code:: bash
 
-    snakemake --cores all --use-singularity \
+    snakemake --cores 1 --resources gpu=1 --use-singularity \
+      --singularity-args="--nv" \
       --configfile workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_notears.json
 
 :numref:`catime20`, :numref:`caf120` and :numref:`catpr20` show timings, pattern
