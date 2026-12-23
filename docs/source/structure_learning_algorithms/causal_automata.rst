@@ -105,9 +105,9 @@ Command:
 
 :numref:`catime20`, :numref:`caf120` and :numref:`catpr20` show timings, pattern
 `F1 <https://en.wikipedia.org/wiki/F-score>`__, and FP/P vs. TP/P for
-``causal_automata`` and ``notears_linear`` on 20-variable graphs (10 seeds each
-for ER and power-law). :numref:`catime80`, :numref:`caf180` and :numref:`catpr80`
-show the same for 80-variable graphs.
+``causal_automata`` and ``notears_linear`` on 20-variable ER graphs
+(10 seeds). :numref:`catime80`, :numref:`caf180` and :numref:`catpr80`
+show the same for 80-variable ER graphs.
 
 On an `NVIDIA A10 <https://www.nvidia.com/en-us/data-center/products/a10-gpu/>`__
 (``causal-automata`` on GPU; linear NOTEARS on CPU; figures from seed-level
@@ -192,10 +192,9 @@ Command:
       --configfile workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_gcastle_gpu.json
 
 :numref:`cagputime20`, :numref:`cagpuf120` and :numref:`cagputpr20` show timings,
-pattern F1, and `TPR <https://en.wikipedia.org/wiki/Sensitivity_and_specificity>`__
-vs. `FPR <https://en.wikipedia.org/wiki/False_positive_rate>`__ for the GPU suite
-on 20-variable graphs. :numref:`cagputime80`, :numref:`cagpuf180` and
-:numref:`cagputpr80` show the same for 80-variable graphs.
+pattern F1, and FP/P vs. TP/P for the GPU suite on 20-variable ER graphs.
+:numref:`cagputime80`, :numref:`cagpuf180` and :numref:`cagputpr80` show the
+same for 80-variable ER graphs.
 
 Same-device NVIDIA A10 run under Apptainer ``--nv``. Mean wall time was about
 **619×** lower than GPU NOTEARS-MLP (≈0.85 s vs ≈525 s; pattern F1 ≈0.75 vs ≈0.57)
@@ -212,13 +211,13 @@ Gaussian `SEM <https://en.wikipedia.org/wiki/Structural_equation_modeling>`__.
               :alt: GPU suite timings, 20 variables
               :name: cagputime20
 
-              GPU suite timings, 20 variables (log scale).
+              GPU suite timings, 20 variables.
       - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_time_p80.png
               :width: 320
               :alt: GPU suite timings, 80 variables
               :name: cagputime80
 
-              GPU suite timings, 80 variables (log scale).
+              GPU suite timings, 80 variables.
 
 .. list-table::
     :class: figure-table
@@ -243,16 +242,16 @@ Gaussian `SEM <https://en.wikipedia.org/wiki/Structural_equation_modeling>`__.
 
     * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_tprfpr_pattern_p20.png
               :width: 320
-              :alt: GPU suite TPR vs FPR, 20 variables
+              :alt: GPU suite FP/P vs. TP/P, 20 variables
               :name: cagputpr20
 
-              TPR vs FPR (pattern), GPU suite, 20 variables.
+              FP/P vs. TP/P (pattern), GPU suite, 20 variables.
       - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_tprfpr_pattern_p80.png
               :width: 320
-              :alt: GPU suite TPR vs FPR, 80 variables
+              :alt: GPU suite FP/P vs. TP/P, 80 variables
               :name: cagputpr80
 
-              TPR vs FPR (pattern), GPU suite, 80 variables.
+              FP/P vs. TP/P (pattern), GPU suite, 80 variables.
 
 
 .. rubric:: Some fields described 
