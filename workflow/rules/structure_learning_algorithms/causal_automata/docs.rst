@@ -23,14 +23,18 @@ Command:
 
     snakemake --cores all --use-singularity --configfile workflow/rules/structure_learning_algorithms/causal_automata/causal_automata.json
 
-.. rubric:: Comparison with `NOTEARS <https://arxiv.org/abs/1803.01422>`__
+.. rubric:: Comparison with `NOTEARS <https://arxiv.org/abs/1803.01422>`__ (GPU vs CPU)
+
+This comparison runs ``causal-automata`` on
+`GPU <https://en.wikipedia.org/wiki/Graphics_processing_unit>`__ under
+Apptainer ``--nv``, and linear NOTEARS via
+`gCastle <https://github.com/huawei-noah/trustworthyAI/tree/master/gcastle>`__
+on `CPU <https://en.wikipedia.org/wiki/Central_processing_unit>`__.
+The grid is `ER <https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93R%C3%A9nyi_model>`__
++ `power-law <https://en.wikipedia.org/wiki/Scale-free_network>`__ graphs,
+``p`` in ``{20,50,80,100}``, ``d=4``, ``n=1000``, seeds ``1..10``.
 
 Config file: ``workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_notears.json``
-(``causal-automata`` vs linear NOTEARS via
-`gCastle <https://github.com/huawei-noah/trustworthyAI/tree/master/gcastle>`__;
-`ER <https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93R%C3%A9nyi_model>`__ +
-`power-law <https://en.wikipedia.org/wiki/Scale-free_network>`__ graphs,
-``p`` in ``{20,50,80,100}``, ``d=4``, ``n=1000``, seeds ``1..10``).
 
 Command:
 
