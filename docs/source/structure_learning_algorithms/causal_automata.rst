@@ -82,10 +82,10 @@ Command:
 .. rubric:: Comparison with `NOTEARS <https://arxiv.org/abs/1803.01422>`__ (GPU vs CPU)
 
 This comparison runs ``causal-automata`` on
-`GPU <https://en.wikipedia.org/wiki/Graphics_processing_unit>`__ under
+GPU under
 Apptainer ``--nv``, and linear NOTEARS via
 `gCastle <https://github.com/huawei-noah/trustworthyAI/tree/master/gcastle>`__
-on `CPU <https://en.wikipedia.org/wiki/Central_processing_unit>`__.
+on CPU.
 The grid is `ER <https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93R%C3%A9nyi_model>`__
 + `power-law <https://en.wikipedia.org/wiki/Scale-free_network>`__ graphs,
 ``p`` in ``{20,50,80,100}``, ``d=4``, ``n=1000``, seeds ``1..10``.
