@@ -275,6 +275,13 @@ for p in sorted(algspath.iterdir()):
     if d.is_file():        
         f = open(d, "r")
         content = f.read()
+        # Module docs.rst may point at local images/ so the file renders in
+        # GitHub preview. Sphinx pages live under docs/source/, so rewrite
+        # those paths to the module image directory.
+        content = content.replace(
+            ".. figure:: images/",
+            ".. figure:: ../../../workflow/rules/structure_learning_algorithms/{}/images/".format(p.name),
+        )
 
     with open(j) as json_file:
         info = json.load(json_file)

@@ -58,27 +58,17 @@ On an `NVIDIA A10 <https://www.nvidia.com/en-us/data-center/products/a10-gpu/>`_
 CSVs), mean wall time was about **41×** lower for ``causal-automata`` at
 near-parity pattern F1 (≈0.75 vs ≈0.77). Reported times exclude JAX warmup.
 
-.. raw:: html
-
-    <style>
-    table.figure-table, table.figure-table tr, table.figure-table td,
-    table.figure-table tr:nth-child(2n-1) td {
-        background-color: white !important;
-        border: none !important;
-    }
-    </style>
-
 .. list-table::
     :class: figure-table
     :widths: 50 50
 
-    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/time_p20.png
+    * - .. figure:: images/time_p20.png
               :width: 320
               :alt: Timings, 20 variables
               :name: catime20
 
               Timings, 20 variables.
-      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/time_p80.png
+      - .. figure:: images/time_p80.png
               :width: 320
               :alt: Timings, 80 variables
               :name: catime80
@@ -89,13 +79,13 @@ near-parity pattern F1 (≈0.75 vs ≈0.77). Reported times exclude JAX warmup.
     :class: figure-table
     :widths: 50 50
 
-    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/f1_pattern_p20.png
+    * - .. figure:: images/f1_pattern_p20.png
               :width: 320
               :alt: F1, 20 variables
               :name: caf120
 
               F1 (pattern), 20 variables.
-      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/f1_pattern_p80.png
+      - .. figure:: images/f1_pattern_p80.png
               :width: 320
               :alt: F1, 80 variables
               :name: caf180
@@ -106,13 +96,13 @@ near-parity pattern F1 (≈0.75 vs ≈0.77). Reported times exclude JAX warmup.
     :class: figure-table
     :widths: 50 50
 
-    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/tprfpr_pattern_p20.png
+    * - .. figure:: images/tprfpr_pattern_p20.png
               :width: 320
               :alt: FP/P vs. TP/P, 20 variables
               :name: catpr20
 
               FP/P vs. TP/P, 20 variables.
-      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/tprfpr_pattern_p80.png
+      - .. figure:: images/tprfpr_pattern_p80.png
               :width: 320
               :alt: FP/P vs. TP/P, 80 variables
               :name: catpr80
@@ -150,13 +140,13 @@ Gaussian `SEM <https://en.wikipedia.org/wiki/Structural_equation_modeling>`__.
     :class: figure-table
     :widths: 50 50
 
-    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_time_p20.png
+    * - .. figure:: images/gpu_time_p20.png
               :width: 320
               :alt: GPU suite timings, 20 variables
               :name: cagputime20
 
               GPU suite timings, 20 variables.
-      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_time_p80.png
+      - .. figure:: images/gpu_time_p80.png
               :width: 320
               :alt: GPU suite timings, 80 variables
               :name: cagputime80
@@ -167,13 +157,13 @@ Gaussian `SEM <https://en.wikipedia.org/wiki/Structural_equation_modeling>`__.
     :class: figure-table
     :widths: 50 50
 
-    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_f1_pattern_p20.png
+    * - .. figure:: images/gpu_f1_pattern_p20.png
               :width: 320
               :alt: GPU suite F1, 20 variables
               :name: cagpuf120
 
               F1 (pattern), GPU suite, 20 variables.
-      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_f1_pattern_p80.png
+      - .. figure:: images/gpu_f1_pattern_p80.png
               :width: 320
               :alt: GPU suite F1, 80 variables
               :name: cagpuf180
@@ -184,13 +174,13 @@ Gaussian `SEM <https://en.wikipedia.org/wiki/Structural_equation_modeling>`__.
     :class: figure-table
     :widths: 50 50
 
-    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_tprfpr_pattern_p20.png
+    * - .. figure:: images/gpu_tprfpr_pattern_p20.png
               :width: 320
               :alt: GPU suite FP/P vs. TP/P, 20 variables
               :name: cagputpr20
 
               FP/P vs. TP/P (pattern), GPU suite, 20 variables.
-      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_tprfpr_pattern_p80.png
+      - .. figure:: images/gpu_tprfpr_pattern_p80.png
               :width: 320
               :alt: GPU suite FP/P vs. TP/P, 80 variables
               :name: cagputpr80

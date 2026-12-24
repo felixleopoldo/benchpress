@@ -114,16 +114,6 @@ On an `NVIDIA A10 <https://www.nvidia.com/en-us/data-center/products/a10-gpu/>`_
 CSVs), mean wall time was about **41×** lower for ``causal-automata`` at
 near-parity pattern F1 (≈0.75 vs ≈0.77). Reported times exclude JAX warmup.
 
-.. raw:: html
-
-    <style>
-    table.figure-table, table.figure-table tr, table.figure-table td,
-    table.figure-table tr:nth-child(2n-1) td {
-        background-color: white !important;
-        border: none !important;
-    }
-    </style>
-
 .. list-table::
     :class: figure-table
     :widths: 50 50
