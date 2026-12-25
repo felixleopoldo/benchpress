@@ -9,8 +9,9 @@ compiled in `JAX <https://docs.jax.dev/en/latest/>`__ /
 `CPU <https://en.wikipedia.org/wiki/Central_processing_unit>`__ or
 `GPU <https://en.wikipedia.org/wiki/Graphics_processing_unit>`__.
 
-The default container runs on CPU; for NVIDIA GPUs, build
-``causal_automata_gpu.def`` (or ``Dockerfile.gpu``) and run with
+The default container runs on CPU. For NVIDIA GPUs, build the Apptainer
+image from ``causal_automata_gpu.def``. ``Dockerfile.gpu`` is the Docker
+recipe for the same GPU image. Run with
 `Apptainer <https://apptainer.org/docs/user/latest/>`__ ``--nv``.
 
 .. rubric:: Example
@@ -22,3 +23,167 @@ Command:
 .. code:: bash
 
     snakemake --cores all --use-singularity --configfile workflow/rules/structure_learning_algorithms/causal_automata/causal_automata.json
+
+.. rubric:: Comparison with `NOTEARS <https://arxiv.org/abs/1803.01422>`__ (GPU vs CPU)
+
+This comparison runs ``causal-automata`` on
+GPU under
+Apptainer ``--nv``, and linear NOTEARS via
+`gCastle <https://github.com/huawei-noah/trustworthyAI/tree/master/gcastle>`__
+on CPU.
+The grid is `ER <https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93R%C3%A9nyi_model>`__
++ `power-law <https://en.wikipedia.org/wiki/Scale-free_network>`__ graphs,
+``p`` in ``{20,50,80,100}``, ``d=4``, ``n=1000``, seeds ``1..10``.
+
+Config file: `causal_automata_vs_notears.json <https://github.com/felixleopoldo/benchpress/blob/master/workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_notears.json>`__
+
+Use the GPU container for ``causal-automata`` (``causal_automata_gpu.def``).
+Linear NOTEARS stays on the CPU gCastle image.
+
+Command:
+
+.. code:: bash
+
+    snakemake --cores 1 --resources gpu=1 --use-singularity \
+      --singularity-args="--nv" \
+      --configfile workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_notears.json
+
+:numref:`catime20`, :numref:`caf120` and :numref:`catpr20` show timings, pattern
+`F1 <https://en.wikipedia.org/wiki/F-score>`__, and FP/P vs. TP/P for
+``causal_automata`` and ``notears_linear`` on 20-variable ER graphs
+(10 seeds). :numref:`catime80`, :numref:`caf180` and :numref:`catpr80`
+show the same for 80-variable ER graphs.
+
+On an `NVIDIA A10 <https://www.nvidia.com/en-us/data-center/products/a10-gpu/>`__
+(``causal-automata`` on GPU; linear NOTEARS on CPU; figures from seed-level
+CSVs), mean wall time was about 41× lower for ``causal-automata`` at
+near-parity pattern F1 (≈0.75 vs ≈0.77). Reported times exclude JAX warmup.
+
+.. list-table::
+    :class: figure-table
+    :widths: 50 50
+
+    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/time_p20.png
+              :width: 320
+              :alt: Timings, 20 variables
+              :name: catime20
+
+              Timings, 20 variables.
+      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/time_p80.png
+              :width: 320
+              :alt: Timings, 80 variables
+              :name: catime80
+
+              Timings, 80 variables.
+
+.. list-table::
+    :class: figure-table
+    :widths: 50 50
+
+    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/f1_pattern_p20.png
+              :width: 320
+              :alt: F1, 20 variables
+              :name: caf120
+
+              F1 (pattern), 20 variables.
+      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/f1_pattern_p80.png
+              :width: 320
+              :alt: F1, 80 variables
+              :name: caf180
+
+              F1 (pattern), 80 variables.
+
+.. list-table::
+    :class: figure-table
+    :widths: 50 50
+
+    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/tprfpr_pattern_p20.png
+              :width: 320
+              :alt: FP/P vs. TP/P, 20 variables
+              :name: catpr20
+
+              FP/P vs. TP/P, 20 variables.
+      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/tprfpr_pattern_p80.png
+              :width: 320
+              :alt: FP/P vs. TP/P, 80 variables
+              :name: catpr80
+
+              FP/P vs. TP/P, 80 variables.
+
+.. rubric:: Comparison with GPU gCastle methods
+
+Config file: `causal_automata_vs_gcastle_gpu.json <https://github.com/felixleopoldo/benchpress/blob/master/workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_gcastle_gpu.json>`__
+(``causal-automata`` vs `GOLEM <https://arxiv.org/abs/2006.10201>`__, nonlinear
+`NOTEARS-MLP <https://arxiv.org/abs/1909.13189>`__,
+`MCSL <https://arxiv.org/abs/1910.08527>`__, and
+`GraNDAG <https://arxiv.org/abs/1906.02226>`__ on GPU; same grid as above).
+
+Command:
+
+.. code:: bash
+
+    snakemake --cores 1 --resources gpu=1 --use-singularity \
+      --singularity-args="--nv" \
+      --configfile workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_gcastle_gpu.json
+
+:numref:`cagputime20`, :numref:`cagpuf120` and :numref:`cagputpr20` show timings,
+pattern F1, and FP/P vs. TP/P for the GPU suite on 20-variable ER graphs.
+:numref:`cagputime80`, :numref:`cagpuf180` and :numref:`cagputpr80` show the
+same for 80-variable ER graphs.
+
+Same-device NVIDIA A10 run under Apptainer ``--nv``. Mean wall time was about
+619× lower than GPU NOTEARS-MLP (≈0.85 s vs ≈525 s; pattern F1 ≈0.75 vs ≈0.57)
+and about 417× lower than GPU GOLEM (F1 ≈0.75 vs ≈0.46). Reported times
+exclude JAX warmup. GraNDAG/MCSL are mainly speed context on this linear
+Gaussian `SEM <https://en.wikipedia.org/wiki/Structural_equation_modeling>`__.
+
+.. list-table::
+    :class: figure-table
+    :widths: 50 50
+
+    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_time_p20.png
+              :width: 320
+              :alt: GPU suite timings, 20 variables
+              :name: cagputime20
+
+              GPU suite timings, 20 variables.
+      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_time_p80.png
+              :width: 320
+              :alt: GPU suite timings, 80 variables
+              :name: cagputime80
+
+              GPU suite timings, 80 variables.
+
+.. list-table::
+    :class: figure-table
+    :widths: 50 50
+
+    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_f1_pattern_p20.png
+              :width: 320
+              :alt: GPU suite F1, 20 variables
+              :name: cagpuf120
+
+              F1 (pattern), GPU suite, 20 variables.
+      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_f1_pattern_p80.png
+              :width: 320
+              :alt: GPU suite F1, 80 variables
+              :name: cagpuf180
+
+              F1 (pattern), GPU suite, 80 variables.
+
+.. list-table::
+    :class: figure-table
+    :widths: 50 50
+
+    * - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_tprfpr_pattern_p20.png
+              :width: 320
+              :alt: GPU suite FP/P vs. TP/P, 20 variables
+              :name: cagputpr20
+
+              FP/P vs. TP/P (pattern), GPU suite, 20 variables.
+      - .. figure:: ../../../workflow/rules/structure_learning_algorithms/causal_automata/images/gpu_tprfpr_pattern_p80.png
+              :width: 320
+              :alt: GPU suite FP/P vs. TP/P, 80 variables
+              :name: cagputpr80
+
+              FP/P vs. TP/P (pattern), GPU suite, 80 variables.
