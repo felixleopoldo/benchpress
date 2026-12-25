@@ -65,8 +65,9 @@ compiled in `JAX <https://docs.jax.dev/en/latest/>`__ /
 `CPU <https://en.wikipedia.org/wiki/Central_processing_unit>`__ or
 `GPU <https://en.wikipedia.org/wiki/Graphics_processing_unit>`__.
 
-The default container runs on CPU; for NVIDIA GPUs, build
-``causal_automata_gpu.def`` (or ``Dockerfile.gpu``) and run with
+The default container runs on CPU. For NVIDIA GPUs, build the Apptainer
+image from ``causal_automata_gpu.def``. ``Dockerfile.gpu`` is the Docker
+recipe for the same GPU image. Run with
 `Apptainer <https://apptainer.org/docs/user/latest/>`__ ``--nv``.
 
 .. rubric:: Example
@@ -90,7 +91,7 @@ The grid is `ER <https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93R%C3%A9nyi_mod
 + `power-law <https://en.wikipedia.org/wiki/Scale-free_network>`__ graphs,
 ``p`` in ``{20,50,80,100}``, ``d=4``, ``n=1000``, seeds ``1..10``.
 
-Config file: ``workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_notears.json``
+Config file: `causal_automata_vs_notears.json <https://github.com/felixleopoldo/benchpress/blob/master/workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_notears.json>`__
 
 Use the GPU container for ``causal-automata`` (``causal_automata_gpu.def``).
 Linear NOTEARS stays on the CPU gCastle image.
@@ -111,7 +112,7 @@ show the same for 80-variable ER graphs.
 
 On an `NVIDIA A10 <https://www.nvidia.com/en-us/data-center/products/a10-gpu/>`__
 (``causal-automata`` on GPU; linear NOTEARS on CPU; figures from seed-level
-CSVs), mean wall time was about **41×** lower for ``causal-automata`` at
+CSVs), mean wall time was about 41× lower for ``causal-automata`` at
 near-parity pattern F1 (≈0.75 vs ≈0.77). Reported times exclude JAX warmup.
 
 .. list-table::
@@ -167,7 +168,7 @@ near-parity pattern F1 (≈0.75 vs ≈0.77). Reported times exclude JAX warmup.
 
 .. rubric:: Comparison with GPU gCastle methods
 
-Config file: ``workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_gcastle_gpu.json``
+Config file: `causal_automata_vs_gcastle_gpu.json <https://github.com/felixleopoldo/benchpress/blob/master/workflow/rules/structure_learning_algorithms/causal_automata/causal_automata_vs_gcastle_gpu.json>`__
 (``causal-automata`` vs `GOLEM <https://arxiv.org/abs/2006.10201>`__, nonlinear
 `NOTEARS-MLP <https://arxiv.org/abs/1909.13189>`__,
 `MCSL <https://arxiv.org/abs/1910.08527>`__, and
@@ -187,8 +188,8 @@ pattern F1, and FP/P vs. TP/P for the GPU suite on 20-variable ER graphs.
 same for 80-variable ER graphs.
 
 Same-device NVIDIA A10 run under Apptainer ``--nv``. Mean wall time was about
-**619×** lower than GPU NOTEARS-MLP (≈0.85 s vs ≈525 s; pattern F1 ≈0.75 vs ≈0.57)
-and about **417×** lower than GPU GOLEM (F1 ≈0.75 vs ≈0.46). Reported times
+619× lower than GPU NOTEARS-MLP (≈0.85 s vs ≈525 s; pattern F1 ≈0.75 vs ≈0.57)
+and about 417× lower than GPU GOLEM (F1 ≈0.75 vs ≈0.46). Reported times
 exclude JAX warmup. GraNDAG/MCSL are mainly speed context on this linear
 Gaussian `SEM <https://en.wikipedia.org/wiki/Structural_equation_modeling>`__.
 
